@@ -1,0 +1,8 @@
+downloads/
+draft/
+work/
+data/
+dist/
+*.exe
+__pycache__/
+node_modules/
