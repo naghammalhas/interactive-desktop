@@ -1,0 +1,11 @@
+export const T = {
+  ar: { dir: 'rtl', tasks: 'مهام اليوم', addTask: 'مهمة جديدة…', timer: 'مؤقّت', notes: 'ورقة', note: 'اكتب هنا…', start: 'ابدأ', pause: 'توقّف', reset: 'من جديد', done: 'انتهى الوقت! استراحة حلوة', all: 'كل الأغراض', worlds: 'اختر عالمك', change: 'تغيير العالم', stop: 'إيقاف', winIcons: 'أيقونات ويندوز', world: 'أيقونات العالم', time: 'الوقت', real: 'الآن', morning: 'صباح', noon: 'ظهر', golden: 'عصر', dusk: 'غروب', night: 'ليل', look: 'شكل الشخصيات', toy: 'مجسّم', pixel: 'بكسل', flat: 'كرتون', sound: 'يتفاعل مع الصوت', lang: 'English', close: 'إغلاق', min: 'دقيقة', empty: 'لا مهام الآن', stopAsk: 'يرجع سطح المكتب العادي كما كان', page: 'صفحة' },
+  en: { dir: 'ltr', tasks: 'Today', addTask: 'New task…', timer: 'Timer', notes: 'Note', note: 'Write here…', start: 'Start', pause: 'Pause', reset: 'Reset', done: 'Time is up! Enjoy a little break', all: 'Everything', worlds: 'Choose your world', change: 'Change world', stop: 'Stop', winIcons: 'Windows icons', world: 'World icons', time: 'Time of day', real: 'Now', morning: 'Morning', noon: 'Noon', golden: 'Afternoon', dusk: 'Sunset', night: 'Night', look: 'Characters', toy: '3D toys', pixel: 'Pixel', flat: 'Cartoon', sound: 'Reacts to sound', lang: 'العربية', close: 'Close', min: 'min', empty: 'Nothing to do right now', stopAsk: 'Brings your normal desktop back', page: 'page' } };
+export const W = {
+  hara: { ar: ['حارة العصر', 'طيارة ورق فوق حارة قديمة'], en: ['The Old Neighbourhood', 'A kite above warm stone lanes'] },
+  roof: { ar: ['سطح الدار', 'ليلة صيف ونجوم بتتوصّل'], en: ['The Rooftop', 'A summer night of stars and fireflies'] },
+  toys: { ar: ['غرفة الألعاب', 'الألعاب تصحو وتحكي مع بعضها'], en: ['The Toy Room', 'Toys that wake up and talk'] },
+  crayon: { ar: ['دفتر الرسم', 'رسمة طفل صارت حيّة'], en: ['The Crayon Book', "A child's drawing that came alive"] },
+  desk: { ar: ['مكتب الشباب', 'شبّاك ومطر وأشياء عزيزة'], en: ['The Desk by the Window', 'Rain outside, dear things inside'] },
+  meadow: { ar: ['مرج شقائق النعمان', 'ربيع وفراش وهندباء تطير'], en: ['The Poppy Meadow', 'Spring, butterflies, dandelions'] },
+  space: { ar: ['الفضاء الذهبي', 'مجرّة من ضوء تتبع يدك'], en: ['Golden Space', 'A galaxy of light that follows you'] } };
