@@ -44,13 +44,13 @@ an=S@Vector((2.5,1.0,2.7)); cyl('ant',.018,1.9,tuple(an),iron,n=8)
 for i,w in enumerate((.9,.75,.6,.5,.42)): tube('an',[tuple(an+Vector((-w/2,0,1.25+i*.13))),tuple(an+Vector((w/2,0,1.25+i*.13)))],.008,iron)
 q=tuple(S@Vector((2.85,-.28,1.95))); gl('Lantern_01',q,height=.36,id=9); light('POINT',(q[0],q[1]-.05,q[2]+.18),None,24,'#ffffff',.05,'lamp')
 # rug, mattress, cushions
-rug=pbr('rug','fabric_pattern_05',.8,hsv=(.5,1.25,1.05),rough=.95); RM=frame((-.55,.55,.012),math.radians(-7)); 
+rug=imgmat('rug','D:/interactive-desktop/art/tex/rug.png','D:/interactive-desktop/art/tex/rug_h.png',.95,.004,.3); RM=frame((-.55,.55,.012),math.radians(-7)); 
 V=[];FF=[]; nx,ny=60,44
 for j in range(ny+1):
     for i in range(nx+1): u,v=(i/nx-.5)*5.0,(j/ny-.5)*3.5; V.append((u,v,.008+.006*mn.noise((u*2,v*2,1))))
 for j in range(ny):
     for i in range(nx): q=j*(nx+1)+i; FF.append((q,q+1,q+nx+2,q+nx+1))
-put(new('rug',mesh('rug',V,FF),rug,id=5,smooth=True),RM)
+ro=put(new('rug',mesh('rug',V,FF),rug,id=5,smooth=True),RM); uvset(ro,lambda c:(c.x/5+.5,c.y/3.5+.5))
 fr=[]; 
 for i in range(150):
     for s in(-1,1): y=-1.75+i*3.5/149; fr.append(((s*2.5,y,.012),(s*(2.62+rng.uniform(0,.03)),y+rng.normal(0,.012),.006)))
@@ -60,13 +60,13 @@ put(new('fr',mesh('fr',Vf,Ff),mat('frm','#f3e2c0',.9)),RM)
 M=lambda x,y,z:tuple(RM@Vector((x,y,z))); rz=math.radians(-7)
 soft('mat',(2.7,1.45,.26),M(-.95,.65,.14),fab('mf','#c8372f','stripe','#fbeed2',2.4),(0,0,rz),wr=.02,tuft=True,id=6); soft('mat2',(2.62,1.4,.2),M(-.95,.66,.33),fab('mf2','#1f7f86',None),(0,0,rz),wr=.02,tuft=True,id=6)
 # a folded summer blanket with an embroidered look
-soft('bl',(1.05,1.5,.13),M(-.02,.62,.47),fab('bf','#f4d9a0','check','#e2683c',9),(0,.02,rz+.05),wr=.05,id=6)
+soft('bl',(1.02,1.42,.09),M(-.02,.62,.47),fab('bf','#f4d9a0','check','#e2683c',9),(0,.02,rz+.05),wr=.05,id=6)
 for p,s,m,r in(((-1.95,1.05,.62),(.62,.42,.2),fab('c1','#e2503a','dots','#ffe9b8',15),(1.05,.1,rz+.2)),((-1.45,1.15,.60),(.56,.42,.2),fab('c2','#f2b134','stripe','#fff3d8',7),(1.1,-.1,rz-.1)),((-1.78,.62,.52),(.58,.42,.2),fab('c3','#3f77b8','dots','#fff3d8',15),(.35,.1,rz+.9)),((-.85,1.2,.60),(.52,.42,.19),fab('c4','#8f3f8a','check','#f7cfe0',11),(1.12,.05,rz-.25))): soft('cu',s,M(*p),m,r,wr=.03,id=7)
 # tray with tea and watermelon
 gl('painted_wooden_stool',M(1.25,.55,0),.3,height=.34,width=1,id=8) if False else None
 T=M(1.3,.35,0); cyl('tb',.34,.05,(T[0],T[1],.24),woodb,n=48,bev=.012); [tube('leg',[(T[0]+.1*math.cos(k),T[1]+.1*math.sin(k),.25),(T[0]+.28*math.cos(k),T[1]+.28*math.sin(k),0)],.02,woodb) for k in(0.4,2.5,4.6)]
 lathe('tray',[(.001,.0),(.44,.0),(.47,.012),(.495,.045),(.505,.045),(.48,.004),(.44,-.008),(.001,-.008)],brass,(T[0],T[1],.305),64,id=10)
-gl('tea_set_01',(T[0]-.12,T[1]+.1,.312),.7,width=.42,id=10)
+gl('tea_set_01',(T[0]-.13,T[1]+.08,.312),.7,height=.15,id=10,only=['teapot','cup']); print('tea',[ (n,[round(v,2) for v in me.vertices[0].co]) for n,me,mw in __import__('common')._cache['tea_set_01']])
 red=mat('red','#ff2d2f',.35,sss=.25,sssr=(.5,.08,.05),bump=.25,bscale=70,emit='#ff2d2f',es=.03); wht=mat('wht','#f2ffd9',.5); grn=mat('grn','#1f7a34',.35,var=.45,varscale=14); seed=mat('seed','#170c08',.25)
 def slice_(loc,rot,R=.17,t=.045):
     n=20; V=[];F=[];mi=[]
@@ -86,8 +86,8 @@ def slice_(loc,rot,R=.17,t=.045):
 plate=(T[0]+.12,T[1]-.2,.312); lathe('pl',[(.001,.004),(.12,.004),(.17,.022),(.175,.026),(.168,.016),(.12,-.002),(.001,-.002)],mat('chn','#fdf6e8',.15,coat=.5),plate,48,id=11)
 for i,(x,y,r) in enumerate(((-.03,-.02,.25),(.0,.04,-.1),(.035,.09,.15))): slice_((plate[0]+x,plate[1]+y,plate[2]+.165),(math.radians(-24),0,r),R=.15)
 # lantern on the floor, and the jar of fireflies
-Lp=M(.62,-.95,0); gl('Lantern_01',Lp,.5,height=.62,id=9); light('POINT',(Lp[0],Lp[1],.30),None,34,'#ffffff',.07,'lamp')
-Cp=(2.55,-.55,0); gl('wooden_crate_01',Cp,.35,height=.40,id=12); Jp=(2.5,-.55,.40); lathe('jar',[(.001,.004),(.115,.004),(.13,.02),(.134,.06),(.134,.25),(.12,.29),(.098,.315),(.098,.345),(.09,.345),(.09,.31),(.114,.285),(.126,.25),(.126,.06),(.118,.022),(.001,.016)],glass,Jp,56,id=13)
+Lp=M(.5,-.42,0); gl('Lantern_01',Lp,.5,height=.62,id=9); light('POINT',(Lp[0],Lp[1],.30),None,48,'#ffffff',.07,'lamp'); flame.cycles.emission_sampling='NONE'; fo=ball('fl',.026,(Lp[0],Lp[1],.27),flame,(1,1,1.9),seg=16); fo.visible_diffuse=False; grp(fo,'lamp'); fq=ball('fl',.018,(q[0],q[1],q[2]+.16),flame,(1,1,1.9),seg=16); fq.visible_diffuse=False; grp(fq,'lamp')
+Cp=(2.75,-.12,0); gl('wooden_crate_01',Cp,.35,height=.40,id=12); Jp=(2.72,-.12,.40); lathe('jar',[(.001,.004),(.115,.004),(.13,.02),(.134,.06),(.134,.25),(.12,.29),(.098,.315),(.098,.345),(.09,.345),(.09,.31),(.114,.285),(.126,.25),(.126,.06),(.118,.022),(.001,.016)],glass,Jp,56,id=13)
 lathe('lid',[(.001,.35),(.1,.35),(.103,.34),(.103,.372),(.095,.38),(.001,.38)],mat('lid','#d8b04a',.35,.9),Jp,40,id=13); tube('twine',[(Jp[0]+.102*math.cos(t),Jp[1]+.102*math.sin(t),Jp[2]+.325) for t in np.linspace(0,6.28,20)],.006,mat('tw','#c9a36a',.9),id=13)
 light('POINT',(Jp[0],Jp[1],Jp[2]+.17),None,9,'#ffffff',.06,'jar')
 gl('vintage_binocular',M(1.95,1.0,0),2.2,width=.34,id=14); gl('boombox',(-3.55,1.7,.0),.42,width=.62,id=15); gl('wicker_basket_01',M(-2.75,-.75,0),.2,width=.5,id=16)
@@ -126,5 +126,5 @@ for nm in('mn','mb','mn2'):
     me=D.meshes[nm]; at=me.color_attributes.get('col') or me.color_attributes.new('col','FLOAT_COLOR','POINT'); at.data.foreach_set('color',np.tile([.62,.5,.34,1],len(me.vertices)).astype(np.float32))
 print('BUILT',len(D.objects),flush=True)
 world(1.0,'sky','#dfeaff','#ffffff'); light('SUN',(-4.5,3.6,5.2),(0,0,0),4.6,'#ffffff',math.radians(1.6),'sun')
-camera((.35,-4.5,1.62),(.25,4,2.12),23)
+camera((.35,-4.6,1.68),(.25,4,1.98),23)
 render('roof',spp,pct)

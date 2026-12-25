@@ -26,3 +26,12 @@ h2,h3{margin:0;font-weight:700}.paper h3{font-size:13.5px;margin-bottom:7px;colo
 /* the neighbourhood: glazed tiles on a kite string, chalk on the wall */
 [data-world=hara]{--tile:linear-gradient(160deg,#fff8e6,#f1dcb4);--tilefg:#1d7f86;--tilebr:8px;--tileb:1.5px solid #d9b87c;--accent:#d2502a}
 [data-world=hara] .clock{color:#fff;opacity:.9;left:0;top:0;font-family:Playpen;filter:url(#none)}[data-world=hara] .hm{font-size:118px;letter-spacing:4px}[data-world=hara] .dt{font-size:36px}
+/* the rooftop: icons are stars of one long constellation */
+[data-world=roof]{--font:Ruqaa;--tile:radial-gradient(circle at 50% 35%,#33407ce8,#161c44e8);--tilefg:#ffdf9c;--tilebr:50%;--tileb:1.3px solid #ffd98aa0;--accent:#c4552f;--lab:#fff3d8;--paper:#fbf0d9}
+[data-world=roof] .ic i,[data-world=roof] .tab{box-shadow:0 0 14px #ffcf7a55,inset 0 0 6px #ffd98a30}[data-world=roof] .wire .w1{stroke:#ffdf9c;stroke-width:1;opacity:.5;stroke-dasharray:2 5}[data-world=roof] .wire .w2{stroke:none}
+[data-world=roof] .clock{color:#fff2d2;text-shadow:0 0 18px #ffcf7a99,0 1px 4px #0008}[data-world=roof] .hm{font:64px/1.1 Ruqaa}[data-world=roof] .dt{font:19px/1.4 Ruqaa}[data-world=roof] .paper .body{font-family:Playpen}
+.star-name{position:absolute;left:0;top:0;font:700 19px Ruqaa;color:#ffe3a6;text-shadow:0 0 12px #ffcf7a,0 1px 3px #000;opacity:0;transition:opacity .5s;pointer-events:none}
+/* the toy room: icons are painted wooden blocks */
+[data-world=toys]{--tilebr:7px;--tileb:0;--accent:#d8482f;--tilefg:#fffaf0;--tile:#d8482f}
+[data-world=toys] .ic i,[data-world=toys] .tab{background:var(--c,#d8482f);border:2.5px solid #e9c48f;box-shadow:0 3px 0 #a9773f,0 5px 9px #0007,inset 0 0 0 1px #0002;color:#fffaf0;padding:5px}[data-world=toys] .ic:nth-child(5n+1) i,[data-world=toys] .tab:nth-child(1){--c:#d8482f}[data-world=toys] .ic:nth-child(5n+2) i,[data-world=toys] .tab:nth-child(2){--c:#2f8f8a}[data-world=toys] .ic:nth-child(5n+3) i,[data-world=toys] .tab:nth-child(3){--c:#d9962a}[data-world=toys] .ic:nth-child(5n+4) i{--c:#3c6fb4}[data-world=toys] .ic:nth-child(5n) i{--c:#8a5bb0}
+[data-world=toys] .clock{color:#fff3d2;text-shadow:0 2px 6px #0008}[data-world=toys] .hm{font-size:104px}[data-world=toys] .dt{font-size:29px;margin-top:6px}

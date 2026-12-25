@@ -68,6 +68,14 @@ def pbr(name,tex,scale=1,tint=None,tintf=1,rough=None,nor=1,uv=False,attr=None,h
         if nn: T.l(nn,bu.inputs['Normal'])
         T.l(bu.outputs[0],I['Normal'])
     return m
+def imgmat(name,path,h=None,rough=.9,bump=.004,sheen=0,emit=0,coat=0):
+    m=D.materials.new(name); m.use_nodes=True; T=NT(m.node_tree); b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'); t=T.n('ShaderNodeTexImage',image=img(path)); T.l(t.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=rough; b.inputs['Sheen Weight'].default_value=sheen; b.inputs['Coat Weight'].default_value=coat
+    if emit: T.l(t.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=emit
+    if h: q=T.n('ShaderNodeTexImage',image=img(h,True)); bu=T.n('ShaderNodeBump'); bu.inputs['Distance'].default_value=bump; T.l(q.outputs[0],bu.inputs['Height']); T.l(bu.outputs[0],b.inputs['Normal'])
+    return m
+def uvset(o,fn):
+    me=o.data; u=me.uv_layers.new(name='UVMap'); 
+    for l in me.loops: u.data[l.index].uv=fn(me.vertices[l.vertex_index].co)
 def leafmat(name,col,trans=.45,rough=.45,var=True):
     m=D.materials.new(name); m.use_nodes=True; T=NT(m.node_tree); b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'); o=next(x for x in m.node_tree.nodes if x.type=='OUTPUT_MATERIAL')
     b.inputs['Roughness'].default_value=rough; a=T.n('ShaderNodeAttribute',attribute_name='col'); h=T.n('ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); h.inputs[0].default_value=1; h.inputs[6].default_value=lin(col); T.l(a.outputs['Color'],h.inputs[7]); T.l(h.outputs[2],b.inputs['Base Color'])
@@ -148,6 +156,7 @@ def light(kind,loc,to,power,col='#ffffff',size=.5,group=None,sizey=None,spot=60,
     if kind=='SPOT': l.spot_size=math.radians(spot); l.spot_blend=blend
     o=D.objects.new('l',l); C.scene.collection.objects.link(o); o.location=loc
     if to is not None: o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
+    o.visible_camera=False; o.visible_transmission=False
     if group: grp(o,group)
     return o
 def grp(o,g):

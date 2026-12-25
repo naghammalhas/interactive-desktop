@@ -34,6 +34,7 @@ void main(){vec2 n=q*uV,o=uO/uTan;vec2 m=n;float z=0.;
   const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false; const M = new THREE.Matrix4().set(...meta.matrix.flat()); const off = new THREE.Vector2(); const near = .08, far = 1000; const V = new THREE.Vector2();
   const P = { quad, cam, U, meta, groups: G,
     set(g, rgb, k = 1) { const i = G.indexOf(g); if (i >= 0) U['w' + i].value.set(rgb[0], rgb[1], rgb[2]).multiplyScalar(k * meta.scale[g]); const j = B.indexOf(g); if (j >= 0) U['v' + j].value.set(rgb[0], rgb[1], rgb[2]).multiplyScalar(k * meta.bloomScale[g] * (opt.bloom ?? .55)); },
+    bloom(g, rgb, k) { const j = B.indexOf(g); if (j >= 0) U['v' + j].value.set(...rgb).multiplyScalar(k * meta.bloomScale[g]); },
     sky(p) { U.uZen.value.set(...p.zen); U.uHor.value.set(...p.hor); U.uCloud.value.set(...p.cloud); U.uStars.value = p.stars; U.uMoonP.value = app.moon; },
     fog(c, k) { U.uFog.value.set(c[0], c[1], c[2], k); },
     update(t) {
