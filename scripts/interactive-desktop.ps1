@@ -39,13 +39,13 @@ function Stop-Desktop([string]$How = 'stop') {
 }
 function Start-Desktop {
   if (-not (Test-Path $Exe)) { throw 'Not installed yet. Run: interactive-desktop.ps1 install' }
+  $log = Join-Path $Data 'host.log'; $new = -not (Get-Running)
+  if ($new) { if (Test-Path $log) { Remove-Item $log -Force } }   # a fresh log, so an old 'page ready' cannot be mistaken for this start
   if (-not (Get-Running)) {
-    # through Explorer, so the desktop does not depend on the window or app that ran this script
-    try { Start-Process (Join-Path $env:WINDIR 'explorer.exe') -ArgumentList "`"$Exe`"" }
+    try { Start-Process $Exe -WorkingDirectory $App }
     catch { throw "Windows or a security program refused to start it ($($_.Exception.Message.Trim())). Nothing is broken and nothing on the desktop changed. The program was just built on this computer, so it is unsigned and unknown to antivirus software. The decision belongs to the person at the computer: if they trust it, they can answer their security program's question, or open 'Interactive Desktop' from the Start menu or $Exe themselves. Do not work around the block." }
   }
-  $log = Join-Path $Data 'host.log'
-  foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; if ((Get-Running) -and (Test-Path $log) -and ((Get-Content $log -Tail 4) -match 'page ready')) { return $true } }
+  foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; if ((Get-Running) -and (Test-Path $log) -and ((Get-Content $log) -match 'page ready')) { return $true } }
   return $false
 }
 function Read-Settings { $h = @{}; if (Test-Path $SetFile) { (([IO.File]::ReadAllText($SetFile, $Utf8)) | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $h[$_.Name] = $_.Value } }; return $h }

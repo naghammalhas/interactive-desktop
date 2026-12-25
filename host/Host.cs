@@ -43,7 +43,7 @@ namespace InteractiveDesktop
             AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e) { Log("fatal " + e.ExceptionObject); Native.ShowIcons(true); };
             try { Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--guard " + Process.GetCurrentProcess().Id) { UseShellExecute = false, CreateNoWindow = true }); } catch { }
             var w = new World(); Application.Run(w); Restore(); GC.KeepAlive(one);
-            if (w.Again) { one.ReleaseMutex(); one.Dispose(); Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Application.ExecutablePath + "\"")); }
+            if (w.Again) { one.ReleaseMutex(); one.Dispose(); Process.Start(Application.ExecutablePath); }
             return 0;
         }
         static void Restore() { Native.ShowIcons(true); Native.RepaintDesktop(); }
