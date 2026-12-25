@@ -1,0 +1,73 @@
+# Interactive Desktop · سطح مكتب تفاعلي
+
+A skill for Claude Code that turns the Windows desktop into a living world you can touch.
+
+![The six worlds](docs/worlds.jpg)
+
+**[العربية بالأسفل](#بالعربية)**
+
+## Install
+
+1. Download this repository into your skills folder, `%USERPROFILE%\.claude\skills\interactive-desktop`.
+2. Open Claude Code and say: **"Install the interactive desktop."**
+3. Answer its questions: which world, which language, which tools.
+
+You need 64-bit Windows 10 or 11 and Microsoft WebView2, which most PCs already have. No admin rights are needed.
+
+## The worlds
+
+| World | What is alive in it |
+|---|---|
+| The Old Neighbourhood | a kite on your pointer, laundry, a cat, sparrows, a ball to kick |
+| The Rooftop | stars that join up, fireflies in a jar, a lantern |
+| The Poppy Meadow | poppies that bend, dandelions to blow, butterflies, a cat on a swing |
+| The Toy Room | toys that walk, talk to each other and answer you, in 3D, pixel or cartoon style |
+| The Desk by the Window | rain, a radio, cassettes, a notebook, a cup of tea |
+| The Crayon Book | a child's drawing that came alive, and you can draw on it |
+
+![Pixel and cartoon looks](docs/looks.jpg)
+
+The light follows the real time of day. A clock, tasks, a timer and a note live inside each world, and it can move with the sound your computer plays.
+
+## What it does to your computer
+
+- Builds a small program from the code in `host/`, using the compiler that comes with Windows, into `%USERPROFILE%\.interactive-desktop`.
+- Hides the Windows desktop icons while it runs and shows small matching ones that open the same things. Your files are never moved, renamed or deleted, and your wallpaper is not changed.
+- Sends nothing anywhere. Sound is only measured for loudness, never recorded.
+- Does not start with Windows unless you ask for it.
+- Pauses when windows cover the desktop.
+
+Because the program is built on your computer, it is not signed, and antivirus software may ask about it. Allow it only if you are comfortable with that; the code is all here to read.
+
+## Change, stop, remove
+
+Use the buttons at the bottom of the desktop, the icon beside the clock, or tell Claude: "change the world", "stop the interactive desktop", "remove it".
+
+## بالعربية
+
+سكيل لكلاود كود تحوّل سطح مكتب ويندوز إلى عالم حيّ يتفاعل معك.
+
+**التثبيت**
+
+1. نزّل هذا المستودع داخل مجلد السكيلز: `%USERPROFILE%\.claude\skills\interactive-desktop`
+2. افتح كلاود كود واكتب: **«ثبّت سطح المكتب التفاعلي»**
+3. أجب عن أسئلته: أي عالم، وأي لغة، وأي أدوات.
+
+تحتاج إلى ويندوز 10 أو 11 (64 بت) وبرنامج Microsoft WebView2، وهو موجود على معظم الأجهزة. لا حاجة إلى صلاحيات المسؤول.
+
+**العوالم:** حارة العصر، سطح الدار، مرج شقائق النعمان، غرفة الألعاب (مجسّمة أو بكسل أو كرتون)، مكتب الشباب، دفتر الرسم. الإضاءة تتبع وقت اليوم الحقيقي، وفي كل عالم ساعة ومهام ومؤقّت وملاحظة.
+
+**ماذا يفعل بجهازك؟**
+
+- يبني برنامجاً صغيراً من الشيفرة الموجودة في `host/` ويضعه في `%USERPROFILE%\.interactive-desktop`.
+- يخفي أيقونات سطح المكتب أثناء عمله ويعرض بدلها أيقونات صغيرة تفتح الأشياء نفسها. لا ينقل أي ملف ولا يغيّر اسمه ولا يحذفه، ولا يغيّر الخلفية.
+- لا يرسل أي شيء إلى أي مكان، ولا يسجّل الصوت؛ يقيس شدّته فقط.
+- لا يعمل تلقائياً مع تشغيل ويندوز إلا إذا طلبت ذلك.
+
+لأن البرنامج يُبنى على جهازك فهو غير موقّع، وقد يسألك برنامج الحماية عنه. اسمح به فقط إذا كنت مطمئناً إليه، والشيفرة كلها هنا للقراءة.
+
+**التغيير والإيقاف والإزالة:** من الأزرار أسفل سطح المكتب، أو من الأيقونة بجانب الساعة، أو قل لكلاود: «غيّر العالم»، «وقّف سطح المكتب التفاعلي»، «احذفه».
+
+## Licence
+
+MIT. Third-party parts are listed in [THIRD-PARTY.md](THIRD-PARTY.md).

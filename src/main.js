@@ -57,3 +57,6 @@ const blend = (a, b, t) => { const o = {}; for (const k in b) o[k] = Array.isArr
 let started = false; async function start() { if (started) return; started = true; for (const k of ['world', 'look', 'lang', 'time']) if (q.get(k)) app.set[k] = q.get(k); await document.fonts.load('700 30px Playpen', 'اَ1a').catch(() => { }); await app.go(app.set.world); requestAnimationFrame(loop); }
 app.start = start;
 if (host) app.send({ t: 'ready' }); else { app.items = DEMO(q.get('lang') || app.set.lang); app.mine.tasks = (q.get('lang') === 'en' ? [['Water the plants', 1], ['Read ten pages', 0], ['Call grandma', 0]] : [['سقي الزرع', 1], ['قراءة عشر صفحات', 0], ['مكالمة جدتي', 0]]).map(x => ({ t: x[0], d: !!x[1] })); start(); }
+
+// the graphics driver can drop the picture (sleep, driver update, a busy card): start the page again, a few times at most
+addEventListener('webglcontextlost', e => { if (!e.target.isConnected) return; const n = +(sessionStorage.gl || 0); if (n < 5) { sessionStorage.gl = n + 1; setTimeout(() => location.reload(), 1500); setTimeout(() => sessionStorage.gl = 0, 6e5); } }, true);

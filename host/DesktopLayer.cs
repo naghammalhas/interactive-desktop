@@ -5,8 +5,8 @@ namespace InteractiveDesktop
 {
     internal static class DesktopLayer
     {
-        /// <summary>Attach and return a short description of the layout that was found.</summary>
-        public static string Attach(IntPtr win, int w, int h)
+        /// <summary>x and y count from the top left corner of all screens together. Attach and return a short description of the layout that was found.</summary>
+        public static string Attach(IntPtr win, int x, int y, int w, int h)
         {
             IntPtr progman = Native.FindWindow("Progman", null), res;
             if (progman == IntPtr.Zero) return "no-desktop";
@@ -36,13 +36,13 @@ namespace InteractiveDesktop
                 Native.SetWindowLong(win, -20, ex | 0x80000); // WS_EX_LAYERED, needed under a raised desktop
                 Native.SetLayeredWindowAttributes(win, 0, 255, 2);
                 Native.SetParent(win, progman);
-                Native.SetWindowPos(win, dv, 0, 0, w, h, 0x0010 | 0x0040);           // directly below the icons
+                Native.SetWindowPos(win, dv, x, y, w, h, 0x0010 | 0x0040);           // directly below the icons
                 if (childWorker != IntPtr.Zero) Native.SetWindowPos(childWorker, win, 0, 0, 0, 0, 0x0013); // wallpaper below us
                 return "raised-24H2";
             }
             IntPtr parent = worker != IntPtr.Zero ? worker : progman;
             Native.SetParent(win, parent);
-            Native.SetWindowPos(win, IntPtr.Zero, 0, 0, w, h, 0x0010 | 0x0040);
+            Native.SetWindowPos(win, IntPtr.Zero, x, y, w, h, 0x0010 | 0x0040);
             return worker != IntPtr.Zero ? "workerw" : "progman";
         }
     }

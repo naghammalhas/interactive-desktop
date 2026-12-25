@@ -84,8 +84,8 @@ namespace InteractiveDesktop
         protected override async void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            Rectangle b = Screen.PrimaryScreen.Bounds; string how = DesktopLayer.Attach(Handle, b.Width, b.Height); Program.Log("start layer=" + how + " size=" + b.Width + "x" + b.Height);
-            Tray(); Listen();
+            Rectangle b = Screen.PrimaryScreen.Bounds; Rectangle all = SystemInformation.VirtualScreen; string how = DesktopLayer.Attach(Handle, b.X - all.X, b.Y - all.Y, b.Width, b.Height); Program.Log("start layer=" + how + " size=" + b.Width + "x" + b.Height);
+            Tray(); Listen(); Links.Sync(On("startWithWindows", false));
             try
             {
                 var o = new CoreWebView2EnvironmentOptions("--disable-background-networking --disable-component-update --disable-domain-reliability --no-pings --host-resolver-rules=\"MAP * ~NOTFOUND\" --disable-features=CalculateNativeWinOcclusion,msSmartScreenProtection,Translate,msEdgeUpdateLaunchServicesPreferredVersion --autoplay-policy=no-user-gesture-required", null, null, false);
@@ -115,7 +115,7 @@ namespace InteractiveDesktop
             if (On("sound", true)) audio.Start();
         }
         void OnSession(object s, Microsoft.Win32.SessionSwitchEventArgs e) { locked = e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock; }
-        void OnDisplay(object s, EventArgs e) { Rectangle b = Screen.PrimaryScreen.Bounds; Native.SetWindowPos(Handle, IntPtr.Zero, 0, 0, b.Width, b.Height, 0x0014); }
+        void OnDisplay(object s, EventArgs e) { Rectangle b = Screen.PrimaryScreen.Bounds, all = SystemInformation.VirtualScreen; Native.SetWindowPos(Handle, IntPtr.Zero, b.X - all.X, b.Y - all.Y, b.Width, b.Height, 0x0014); }
 
         // ---- page <-> host ------------------------------------------------------------
         void Send(string t, params object[] kv)
@@ -244,8 +244,9 @@ namespace InteractiveDesktop
             string f = Path.Combine(Program.Data, "command.txt"), s; try { s = File.ReadAllText(f, Encoding.UTF8).Trim(); File.Delete(f); } catch { return; }
             Program.Log("command " + s); string[] p = s.Split(new char[] { ' ' }, 2); string a = p.Length > 1 ? p[1] : "";
             if (p[0] == "stop") Close();
+            else if (p[0] == "uninstall") { Links.Remove(); Close(); }
             else if (p[0] == "icons") Icons(a == "show");
-            else if (p[0] == "reload") { LoadSettings(); web.CoreWebView2.Reload(); }
+            else if (p[0] == "reload") { LoadSettings(); Links.Sync(On("startWithWindows", false)); if (On("sound", true)) audio.Start(); else audio.Stop(); Tray(); web.CoreWebView2.Reload(); }
             else if (p[0] == "shot")
             {
                 shot = a; Look(); await System.Threading.Tasks.Task.Delay(6000);
