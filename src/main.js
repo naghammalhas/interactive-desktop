@@ -2,7 +2,7 @@ import * as THREE from 'three'; import { COMMON } from './glsl.js'; import { pal
 // every 3D thing goes through the same film response as the painted plates, so they belong together
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*\{\s*return color;\s*\}/, 'vec3 CustomToneMapping(vec3 x){x=max(x,0.)*toneMappingExposure*.92;return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}');
 const host = window.chrome?.webview, q = new URLSearchParams(location.search);
-const app = window.__app = { host: !!host, set: { world: 'hara', look: 'toy', lang: 'ar', time: 'real', sound: true, tools: { clock: true, tasks: true, timer: true, notes: true } }, mine: { tasks: [], note: '' }, items: [], worlds: Object.keys(REG), t: 0, px: innerWidth / 2, py: innerHeight / 2, pvx: 0, pvy: 0, sm: { x: .5, y: .5 }, idle: 99, over: false, audio: { l: 0, m: 0, h: 0 }, raw: { l: 0, m: 0, h: 0 }, beat: 0, paused: false, battery: false, winIcons: false, moon: moonPhase(new Date()), THREE };
+const app = window.__app = { host: !!host, set: { world: 'hara', look: 'toy', lang: 'ar', time: 'real', sound: true, tools: { clock: true, tasks: true, timer: true, notes: true } }, mine: { tasks: [], note: '', toys: {}, diary: {} }, items: [], worlds: Object.keys(REG), t: 0, px: innerWidth / 2, py: innerHeight / 2, pvx: 0, pvy: 0, sm: { x: .5, y: .5 }, idle: 99, over: false, audio: { l: 0, m: 0, h: 0 }, raw: { l: 0, m: 0, h: 0 }, beat: 0, paused: false, battery: false, winIcons: false, moon: moonPhase(new Date()), THREE };
 const r = app.r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power', alpha: false }); r.toneMapping = THREE.CustomToneMapping; r.autoClear = false; r.info.autoReset = true; document.getElementById('gl').append(r.domElement);
 app.send = m => { if (host) host.postMessage(m); else console.log('host<-', JSON.stringify(m)); };
 app.put = (k, v) => { app.set[k] = v; app.send({ t: 'set', key: k, value: v }); };
@@ -21,14 +21,14 @@ app.go = async (n, again) => {
   busy = false; requestAnimationFrame(() => black.classList.remove('on')); app.ready = true;
 };
 // ---- pointer: from the host when behind the icons, from the page in a normal browser -----------------------
-let hv = null, down = null;
+let hv = null, down = null; const sig = e => JSON.stringify(e.dataset); // a paper may be redrawn between press and release
 function pointer(k, x, y, w) {
   if (k === 'l') { app.over = false; if (hv) { hv.classList.remove('hv'); hv = null; } app.world?.leave?.(); return; }
   if (k === 'm' || k === 'd') { app.pvx = app.pvx * .5 + (x - app.px) * 30 * .5; app.pvy = app.pvy * .5 + (y - app.py) * 30 * .5; app.px = x; app.py = y; app.idle = 0; app.over = true; }
-  const e = document.elementFromPoint(x, y)?.closest('[data-act],.stopit'); if (k === 'm') { if (e !== hv) { hv?.classList.remove('hv'); hv = e; e?.classList.add('hv'); } ui.near(x, y); app.overUI = !!e || !!document.elementFromPoint(x, y)?.closest('.solid,.sheet.on,.paper.open,.all.on'); if (app.world?.move) app.world.move(x, y, !!down, app.overUI); }
-  if (k === 'd') { down = { e, x, y, t: performance.now() }; if (!e && !document.elementFromPoint(x, y)?.closest('.box,.paper.open,.all.on')) { if (ui.close()) down.ate = true; else if (!app.winIcons) app.world?.down?.(x, y); } }
-  if (k === 'u') { const d = down; down = null; if (d?.e && d.e === e && e.dataset.act) ui.act(e); else if (d && !d.e) app.world?.up?.(x, y, Math.hypot(x - d.x, y - d.y)); }
-  if (k === 'w') { if (!e) app.world?.wheel?.(w); }
+  const e = document.elementFromPoint(x, y)?.closest('[data-act],.stopit'); if (k === 'm') { if (e !== hv) { hv?.classList.remove('hv'); hv = e; e?.classList.add('hv'); } ui.near(x, y); app.overUI = !!e || !!document.elementFromPoint(x, y)?.closest('.solid,.sheet.on,.paper.open,.all.on,.leaf.on,.book.on'); if (app.world?.move) app.world.move(x, y, !!down, app.overUI); }
+  if (k === 'd') { down = { e, x, y, t: performance.now() }; if (!e && !document.elementFromPoint(x, y)?.closest('.box,.paper.open,.all.on,.leaf.on,.book.on')) { if (ui.close()) down.ate = true; else if (!app.winIcons) app.world?.down?.(x, y); } }
+  if (k === 'u') { const d = down; down = null; if (d?.e && d.e === e && e.dataset.act) ui.act(e); else if (d?.e && e && sig(d.e) === sig(e) && e.dataset.act) ui.act(e); else if (d && !d.e) app.world?.up?.(x, y, Math.hypot(x - d.x, y - d.y)); }
+  if (k === 'w') { const q = document.elementFromPoint(x, y)?.closest('.scr'); if (q) q.scrollTop -= Math.sign(w) * 70; else if (!e) app.world?.wheel?.(w); }
 }
 app.pointer = pointer;
 if (!host) { for (const [n, k] of [['pointermove', 'm'], ['pointerdown', 'd'], ['pointerup', 'u']]) addEventListener(n, e => { if (e.target.closest?.('.tbox')) return; pointer(k, e.clientX, e.clientY); }); document.addEventListener('pointerleave', () => pointer('l')); }
@@ -41,7 +41,7 @@ const wait = {}; app.type = (e, value, multi, cb) => {
 app.onIcons = on => { app.winIcons = on; ui.refresh(); };
 host?.addEventListener('message', ({ data: m }) => {
   if (m.t === 'mouse') pointer(m.k, m.x * innerWidth, m.y * innerHeight, m.w); else if (m.t === 'audio') { app.raw = m; app.heard = 0; } else if (m.t === 'pause') { app.paused = m.on; if (!m.on) { last = 0; requestAnimationFrame(loop); } }
-  else if (m.t === 'init') { Object.assign(app.set, m.settings || {}); if (m.mine) { app.mine.tasks = m.mine.tasks || []; app.mine.note = m.mine.note || ''; } start(); } else if (m.t === 'items') { app.items = m.items; ui.layoutIcons(); } else if (m.t === 'icons') app.onIcons(m.on); else if (m.t === 'typed') { if (m.ok) wait[m.id]?.(m.text); delete wait[m.id]; } else if (m.t === 'battery') app.battery = m.on; else if (m.t === 'chooser') ui.sheet(true);
+  else if (m.t === 'init') { Object.assign(app.set, m.settings || {}); if (m.mine) { app.mine.tasks = m.mine.tasks || []; app.mine.note = m.mine.note || ''; app.mine.toys = m.mine.toys || {}; app.mine.diary = m.mine.diary || {}; app.mine.draft = m.mine.draft || ''; } start(); } else if (m.t === 'items') { app.items = m.items; ui.layoutIcons(); } else if (m.t === 'icons') app.onIcons(m.on); else if (m.t === 'typed') { if (m.ok) wait[m.id]?.(m.text); delete wait[m.id]; } else if (m.t === 'battery') app.battery = m.on; else if (m.t === 'chooser') ui.sheet(true);
 });
 // ---- the loop: 30 pictures a second is smooth for calm scenes and keeps the laptop cool ----------------------------
 let last = 0, acc = 0, fr = 0, ft = 0, cost = 0, palT = 0;

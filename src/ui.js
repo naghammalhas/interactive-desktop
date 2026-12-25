@@ -1,4 +1,4 @@
-import { T, W } from './text.js'; import { svg, kindOf } from './icons.js';
+import { T, W } from './text.js'; import { svg, kindOf } from './icons.js'; import { makeDiary } from './diary.js';
 const el = (c, h, p) => { const e = document.createElement('div'); if (c) e.className = c; if (h != null) e.innerHTML = h; p?.append(e); return e; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function makeUI(app) {
@@ -16,13 +16,14 @@ export function makeUI(app) {
     const k = cfg.icons?.swing ?? 0; for (const i of icons) { if (k) { const dx = i.x - app.px, dy = i.y + 20 - app.py, d = Math.hypot(dx, dy); if (d < 90) i.v += app.pvx * .00045 * (1 - d / 90) * k; i.v += (-i.a * 60 - i.v * 3.2 + Math.sin(app.t * 1.1 + i.x * .013) * .35 * k + app.beat * (i.x % 2 ? 1 : -1) * .5) * dt; i.a += i.v * dt; } const h = i.e.classList.contains('hv') ? 1.16 : 1; i.s += (h - i.s) * Math.min(1, dt * 14); i.e.style.transform = `translate(${i.x.toFixed(1)}px,${i.y.toFixed(1)}px) rotate(${(i.r + i.a * 18).toFixed(2)}deg) scale(${i.s.toFixed(3)})`; }
   };
   function showAll(on) { all.classList.toggle('on', on); if (!on) return; all.dir = t().dir; const per = 32, pages = Math.ceil(app.items.length / per); page = Math.min(page, pages - 1); all.innerHTML = `<h3>${t().all}<span class="x" data-act="allx">${svg('x')}</span></h3>`; const g = el('grid', '', all); app.items.slice(page * per, page * per + per).forEach(i => g.append(tile(i))); if (pages > 1) { const d = el('dots', '', all); for (let k = 0; k < pages; k++) { const b = el('dot' + (k === page ? ' on' : ''), String(k + 1), d); b.dataset.act = 'page'; b.dataset.n = k; } } }
+  const diary = U.diary = makeDiary(app, U);
   // ---- little papers: tasks, timer, note ------------------------------------------------------------
   const M = app.mine; let left = 25 * 60, len = 25, run = false, tick = 0;
   const mm = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   function draw() {
-    paper.dir = t().dir; const tabs = ['tasks', 'timer', 'notes'].filter(k => app.set.tools?.[k] !== false); if (!tabs.length) { paper.style.display = 'none'; return; } paper.style.display = '';
+    paper.dir = t().dir; const tabs = ['tasks', 'timer', 'notes', 'diary'].filter(k => app.set.tools?.[k] !== false); if (!tabs.length) { paper.style.display = 'none'; return; } paper.style.display = '';
     const p = cfg.paper || {}; paper.style.cssText = (p.css || 'right:26px;top:26px;') + (t().dir === 'rtl' ? '' : ''); paper.className = 'paper' + (open ? ' open' : '') + (/^\s*left/.test(p.css || '') ? ' atl' : '');
-    let h = `<div class="tabs">${tabs.map(k => `<span class="tab${open === k ? ' on' : ''}" data-act="tab" data-k="${k}" title="${t()[k]}">${svg({ tasks: 'tasks', timer: 'timer', notes: 'note' }[k])}${k === 'timer' && run ? `<em>${mm(left)}</em>` : k === 'tasks' && !open && M.tasks.some(x => !x.d) ? `<em>${M.tasks.filter(x => !x.d).length}</em>` : ''}</span>`).join('')}</div>`;
+    let h = `<div class="tabs">${tabs.map(k => `<span class="tab${open === k ? ' on' : ''}" data-act="${k === 'diary' ? 'diary' : 'tab'}" data-k="${k}" title="${t()[k]}">${svg({ tasks: 'tasks', timer: 'timer', notes: 'note', diary: 'book' }[k])}${k === 'timer' && run ? `<em>${mm(left)}</em>` : k === 'tasks' && !open && M.tasks.some(x => !x.d) ? `<em>${M.tasks.filter(x => !x.d).length}</em>` : ''}</span>`).join('')}</div>`;
     if (open === 'tasks') h += `<div class="body"><h3>${t().tasks}</h3>${M.tasks.length ? '<ul>' + M.tasks.slice(-7).map(k => { const i = M.tasks.indexOf(k); return `<li class="${k.d ? 'd' : ''}"><span class="ck" data-act="ck" data-i="${i}"></span><span class="tx" data-act="ck" data-i="${i}">${esc(k.t)}</span><span class="rm" data-act="rm" data-i="${i}">${svg('x')}</span></li>`; }).join('') + '</ul>' : `<p class="em">${t().empty}</p>`}<div class="in" data-act="addtask">${t().addTask}</div></div>`;
     if (open === 'timer') h += `<div class="body c"><div class="big">${mm(left)}</div><div class="row">${[5, 15, 25, 50].map(k => `<span class="chip${k === len ? ' on' : ''}" data-act="len" data-n="${k}">${k}</span>`).join('')}</div><div class="row"><span class="btn" data-act="run">${run ? t().pause : t().start}</span><span class="btn q" data-act="rst">${t().reset}</span></div></div>`;
     if (open === 'notes') h += `<div class="body"><h3>${t().notes}</h3><div class="in multi" data-act="note">${M.note ? esc(M.note).replace(/\n/g, '<br>') : t().note}</div></div>`;
@@ -46,7 +47,7 @@ export function makeUI(app) {
   function drawPill() { pill.dir = t().dir; pill.style.cssText = cfg.pill?.css || 'left:50%;bottom:calc(var(--bar) + 10px);transform:translateX(-50%)'; pill.innerHTML = `<span data-act="sheet">${svg('worlds')}${t().change}</span><span data-act="win" class="${app.winIcons ? 'on' : ''}">${svg('pc')}${app.winIcons ? t().world : t().winIcons}</span><span data-act="stop" class="stop">${svg('power')}${t().stop}</span>`; }
   // ---- everything clickable --------------------------------------------------------------------------
   U.act = e => {
-    const a = e.dataset.act, i = +e.dataset.i; if (a !== 'all' && a !== 'allx' && a !== 'open' && a !== 'page') showAll(false);
+    const a = e.dataset.act, i = +e.dataset.i; if (a[0] === 'd' && open && a === 'diary') { open = null; draw(); } if (diary.act(a, e)) return; if (a !== 'all' && a !== 'allx' && a !== 'open' && a !== 'page') showAll(false);
     ({ open() { app.send({ t: 'open', id: e.dataset.id }); e.classList.add('go'); setTimeout(() => e.classList.remove('go'), 600); showAll(false); }, all() { showAll(!all.classList.contains('on')); }, allx() { showAll(false); }, page() { page = +e.dataset.n; showAll(true); },
       tab() { open = open === e.dataset.k ? null : e.dataset.k; draw(); }, ck() { M.tasks[i].d = !M.tasks[i].d; if (M.tasks[i].d) app.world?.party?.(e); keep(); }, rm() { M.tasks.splice(i, 1); keep(); },
       addtask() { app.type(e, '', false, s => { s = s.trim(); if (s) { M.tasks.push({ t: s, d: false }); keep(); } }); }, note() { app.type(e, M.note || '', true, s => { M.note = s; keep(); }); },
@@ -55,9 +56,9 @@ export function makeUI(app) {
       sound() { app.put('sound', app.set.sound === false); sheet(true); }, win() { app.send({ t: 'icons', on: !app.winIcons }); if (!app.host) app.onIcons(!app.winIcons); }, lang() { app.put('lang', app.set.lang === 'ar' ? 'en' : 'ar'); U.refresh(); sheet(true); }, stop() { app.send({ t: 'stop' }); } }[a] || (() => { }))();
   };
   U.near = (x, y) => { const b = pill.getBoundingClientRect(); pill.classList.toggle('near', x > b.left - 150 && x < b.right + 150 && y > b.top - 120 || veil.classList.contains('on')); };
-  U.close = () => { let r = all.classList.contains('on') || veil.classList.contains('on'); showAll(false); sheet(false); if (open) { open = null; draw(); r = true; } return r; };
-  U.config = c => { cfg = c; document.body.dataset.world = c.name; U.refresh(); };
-  U.refresh = () => { document.documentElement.lang = app.set.lang; document.body.classList.toggle('winicons', !!app.winIcons); U.layoutIcons(); draw(); drawPill(); U.clock(true); };
+  U.close = () => { let r = all.classList.contains('on') || veil.classList.contains('on'); showAll(false); sheet(false); if (diary.close()) r = true; if (open) { open = null; draw(); r = true; } return r; };
+  U.config = c => { cfg = c; diary.close(); document.body.dataset.world = c.name; U.refresh(); };
+  U.refresh = () => { document.documentElement.lang = app.set.lang; document.body.classList.toggle('winicons', !!app.winIcons); U.layoutIcons(); draw(); drawPill(); U.clock(true); diary.refresh(); };
   /** speech bubble that follows a point: returns {move,remove} */
   U.bubble = (text, cls = '') => { const b = el('bub ' + cls, '', bubbles); b.dir = t().dir; b.textContent = text; requestAnimationFrame(() => b.classList.add('on')); return { e: b, move(x, y) { const w = b.offsetWidth / 2 + 8; b.style.transform = `translate(${Math.max(w, Math.min(innerWidth - w, x)).toFixed(1)}px,${Math.max(46, y).toFixed(1)}px) translate(-50%,-100%)`; }, remove() { b.classList.remove('on'); setTimeout(() => b.remove(), 350); } }; };
   /** places an element flat on a surface in the scene (four screen corners: tl,tr,br,bl) */

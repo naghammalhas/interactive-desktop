@@ -123,6 +123,26 @@ namespace InteractiveDesktop
             if (web.CoreWebView2 == null) return; var d = new Dictionary<string, object>(); d["t"] = t; for (int i = 0; i + 1 < kv.Length; i += 2) d[(string)kv[i]] = kv[i + 1];
             try { web.CoreWebView2.PostWebMessageAsJson(js.Serialize(d)); } catch (Exception e) { Program.Log("send " + e.Message); }
         }
+        // the diary matters: the first save of each day first puts yesterday's file aside, the last 30 copies stay
+        string Copies { get { return Path.Combine(Program.Data, "copies"); } }
+        void KeepCopy()
+        {
+            try
+            {
+                string f = Path.Combine(Copies, "mine-" + DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + ".json"); if (!File.Exists(UserFile) || File.Exists(f)) return;
+                js.DeserializeObject(File.ReadAllText(UserFile, Encoding.UTF8)); Directory.CreateDirectory(Copies); File.Copy(UserFile, f);
+                string[] old = Directory.GetFiles(Copies, "mine-*.json"); Array.Sort(old, StringComparer.Ordinal); for (int i = 0; i < old.Length - 30; i++) File.Delete(old[i]);
+            }
+            catch (Exception e) { Program.Log("copy " + e.Message); }
+        }
+        object ReadMine()
+        {
+            if (!File.Exists(UserFile)) return null;
+            try { object o = js.DeserializeObject(File.ReadAllText(UserFile, Encoding.UTF8)); if (o != null) return o; } catch (Exception e) { Program.Log("mine unreadable: " + e.Message); }
+            try { File.Copy(UserFile, UserFile + ".unreadable", true); } catch { }
+            try { if (Directory.Exists(Copies)) { string[] all = Directory.GetFiles(Copies, "mine-*.json"); Array.Sort(all, StringComparer.Ordinal); for (int i = all.Length - 1; i >= 0; i--) try { object o = js.DeserializeObject(File.ReadAllText(all[i], Encoding.UTF8)); if (o != null) { Program.Log("notes restored from " + Path.GetFileName(all[i])); return o; } } catch { } } } catch { }
+            return null;
+        }
         string UserFile { get { return Path.Combine(Program.Data, "mine.json"); } }
         void SendItems()
         {
@@ -140,7 +160,7 @@ namespace InteractiveDesktop
             switch (S(m, "t"))
             {
                 case "ready":
-                    ready = true; object mine = null; try { mine = js.DeserializeObject(File.ReadAllText(UserFile, Encoding.UTF8)); } catch { }
+                    ready = true; object mine = ReadMine();
                     Send("init", "settings", set, "mine", mine); SendItems();
                     Native.ShowIcons(On("windowsIcons", false)); Send("icons", "on", On("windowsIcons", false)); Program.Log("page ready"); break;
                 case "open":
@@ -148,7 +168,7 @@ namespace InteractiveDesktop
                     if (it != null) try { Items.Open(it); } catch (Exception ex) { Program.Log("open " + ex.Message); } break;
                 case "icons": Icons(S(m, "on").ToLowerInvariant() == "true"); break;
                 case "set": Put(S(m, "key"), m.ContainsKey("value") ? m["value"] : null); break;
-                case "save": try { Write(UserFile, js.Serialize(m["mine"])); } catch (Exception ex) { Program.Log("mine " + ex.Message); } break;
+                case "save": try { KeepCopy(); Write(UserFile, js.Serialize(m["mine"])); } catch (Exception ex) { Program.Log("mine " + ex.Message); } break;
                 case "type": Type(m); break;
                 case "stop": Close(); break;
                 case "log": Program.Log("page " + S(m, "s")); break;
