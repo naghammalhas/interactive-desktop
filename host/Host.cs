@@ -176,7 +176,7 @@ namespace InteractiveDesktop
         }
         void Put(string k, object v)
         {
-            if (Array.IndexOf(new string[] { "world", "look", "lang", "sound", "time", "tools", "windowsIcons", "talk", "clock24", "daily", "dailyOn" }, k) < 0) return;
+            if (Array.IndexOf(new string[] { "world", "look", "lang", "sound", "time", "tools", "windowsIcons", "talk", "clock24", "daily", "dailyOn", "waves", "wavesVol" }, k) < 0) return;
             set[k] = v; SaveSettings();
             if (k == "sound") { if (On("sound", true)) audio.Start(); else audio.Stop(); }
             if (k == "lang") { SendItems(); Tray(); }

@@ -1,6 +1,6 @@
 ---
 name: interactive-desktop
-description: Turns the Windows 10/11 desktop into a living, interactive world (old stone neighbourhood with a kite, summer rooftop, poppy meadow, blue bay with paper boats and dolphins, toy room whose toys talk, rainy desk, crayon drawing) with small matching icons, clock, tasks, timer, notes and a dated diary. Use when someone wants an interactive or live desktop or wallpaper, wants to install, change, stop or remove Interactive Desktop, or says things like "حوّل سطح المكتب لشاشة تفاعلية", "غيّر العالم", "وقّف الشاشة التفاعلية".
+description: Turns the Windows 10/11 desktop into a living, interactive world (old stone neighbourhood with a kite, summer rooftop, poppy meadow, dark blue sea whose waves glow at night, toy room whose toys talk, rainy desk, crayon drawing) with small matching icons, clock, tasks, timer, notes and a dated diary. Use when someone wants an interactive or live desktop or wallpaper, wants to install, change, stop or remove Interactive Desktop, or says things like "حوّل سطح المكتب لشاشة تفاعلية", "غيّر العالم", "وقّف الشاشة التفاعلية".
 ---
 
 # Interactive Desktop
@@ -17,7 +17,7 @@ Windows 10 or 11 (64-bit) only. On another system, say so and stop.
 
 1. Speak the person's language. Show them `docs/worlds.jpg` if you can show pictures.
 2. Ask these in one go (with your question tool if you have one), then wait for the answers:
-   - **World:** `hara` old neighbourhood with a kite · `roof` summer night rooftop · `meadow` poppies and dandelions · `sea` blue bay, paper boats and dolphins · `toys` toys that walk, talk and decide for themselves · `desk` rainy window and dear things · `crayon` a child's drawing that came alive
+   - **World:** `hara` old neighbourhood with a kite · `roof` summer night rooftop · `meadow` poppies and dandelions · `sea` a quiet real-looking sea with the sound of its waves, glowing blue at night · `toys` toys that walk, talk and decide for themselves · `desk` rainy window and dear things · `crayon` a child's drawing that came alive
    - **Look of the characters**, only for `toys`: `toy` 3D · `pixel` old games · `flat` cartoon
    - **Language** of the words on the screen: `ar` or `en`
    - **Extras:** which of `clock,tasks,timer,notes,diary`, and whether the world may react to the sound the computer is playing (`-Sound on`). It only measures loudness; nothing is recorded.
@@ -54,6 +54,12 @@ The person writes on a sheet of paper (open book icon, or the pencil on the desk
 - **Do not open, read or quote these files** unless the person asks you to. They are private.
 - The code keeps a guest out of the notebook on the screen. It does not encrypt the file: say so if they ask how safe it is. For real privacy, a guest should use a separate Windows account.
 - Forgotten code: only when the owner asks, stop the program, set `lock` to `null` in `mine.json` (nothing else), and start it again. They then choose a new code.
+
+## The sea
+
+- Its sound is a real recording and plays by itself, softly, while the desktop is in view. The small button with three bars switches it: with the desktop, behind windows too, or off. The wheel changes how loud it is.
+- "Write on the sand": what is written is drawn on the sand, and two waves take it away. It is **not saved anywhere**. For words to keep, there is the diary. Dragging on the sand draws on it.
+- Everything on the screen fades out after a few seconds without the mouse, and comes back when it moves.
 
 ## Problems
 

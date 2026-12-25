@@ -40,7 +40,7 @@ const wait = {}; app.type = (e, value, multi, cb) => {
 };
 app.onIcons = on => { app.winIcons = on; ui.refresh(); };
 host?.addEventListener('message', ({ data: m }) => {
-  if (m.t === 'mouse') pointer(m.k, m.x * innerWidth, m.y * innerHeight, m.w); else if (m.t === 'audio') { app.raw = m; app.heard = 0; } else if (m.t === 'pause') { app.paused = m.on; if (!m.on) { last = 0; requestAnimationFrame(loop); } }
+  if (m.t === 'mouse') pointer(m.k, m.x * innerWidth, m.y * innerHeight, m.w); else if (m.t === 'audio') { app.raw = m; app.heard = 0; } else if (m.t === 'pause') { app.paused = m.on; app.world?.pause?.(m.on); if (!m.on) { last = 0; requestAnimationFrame(loop); } }
   else if (m.t === 'init') { Object.assign(app.set, m.settings || {}); if (m.mine) { app.mine.tasks = m.mine.tasks || []; app.mine.note = m.mine.note || ''; app.mine.toys = m.mine.toys || {}; app.mine.diary = m.mine.diary || {}; app.mine.lock = m.mine.lock; } start(); } else if (m.t === 'items') { app.items = m.items; ui.layoutIcons(); } else if (m.t === 'icons') app.onIcons(m.on); else if (m.t === 'typed') { if (m.ok) wait[m.id]?.(m.text); delete wait[m.id]; } else if (m.t === 'battery') app.battery = m.on; else if (m.t === 'chooser') ui.sheet(true);
 });
 // ---- the loop: 30 pictures a second is smooth for calm scenes and keeps the laptop cool ----------------------------

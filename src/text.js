@@ -7,6 +7,6 @@ export const W = {
   toys: { ar: ['غرفة الألعاب', 'الألعاب تصحو وتحكي مع بعضها'], en: ['The Toy Room', 'Toys that wake up and talk'] },
   crayon: { ar: ['دفتر الرسم', 'رسمة طفل صارت حيّة'], en: ['The Crayon Book', "A child's drawing that came alive"] },
   desk: { ar: ['مكتب الشباب', 'شبّاك ومطر وأشياء عزيزة'], en: ['The Desk by the Window', 'Rain outside, dear things inside'] },
-  sea: { ar: ['شط البحر', 'ميّه زرقا وقوارب ورق ودلافين'], en: ['The Blue Bay', 'Clear water, paper boats, dolphins'] },
+  sea: { ar: ['البحر', 'موج بصوته، وبالليل بيضوي أزرق'], en: ['The Sea', 'Real waves that shine blue at night'] },
   meadow: { ar: ['مرج شقائق النعمان', 'ربيع وفراش وهندباء تطير'], en: ['The Poppy Meadow', 'Spring, butterflies, dandelions'] },
   space: { ar: ['الفضاء الذهبي', 'مجرّة من ضوء تتبع يدك'], en: ['Golden Space', 'A galaxy of light that follows you'] } };

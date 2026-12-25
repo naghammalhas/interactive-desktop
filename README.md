@@ -21,7 +21,7 @@ You need 64-bit Windows 10 or 11 and Microsoft WebView2, which most PCs already 
 | The Old Neighbourhood | a kite on your pointer, laundry, a cat, sparrows, a ball to kick |
 | The Rooftop | stars that join up, fireflies in a jar, a lantern |
 | The Poppy Meadow | poppies that bend, dandelions to blow, butterflies, a cat on a swing |
-| The Blue Bay | clear water that runs up the sand, paper boats, dolphins, a shy crab, a lighthouse |
+| The Sea | nobody there: deep blue water, the real sound of its waves, a blue glow in them at night, and sand to write on until a wave takes the words |
 | The Toy Room | toys with moods, friendships and plans of their own, who decide what to do and talk about it, in 3D, pixel or cartoon style |
 | The Desk by the Window | rain, a radio, cassettes, a notebook, a cup of tea |
 | The Crayon Book | a child's drawing that came alive, and you can draw on it |
@@ -36,7 +36,7 @@ The light follows the real time of day. A clock, tasks, a timer and a note live 
 
 - Builds a small program from the code in `host/`, using the compiler that comes with Windows, into `%USERPROFILE%\.interactive-desktop`.
 - Hides the Windows desktop icons while it runs and shows small matching ones that open the same things. Your files are never moved, renamed or deleted, and your wallpaper is not changed.
-- Sends nothing anywhere. Sound is only measured for loudness, never recorded.
+- Sends nothing anywhere. Sound is only measured for loudness, never recorded. What you write on the sand is not saved.
 - Does not start with Windows unless you ask for it.
 - Pauses when windows cover the desktop. Measured on one laptop with built-in Intel Iris Xe graphics at 1920×1080: about 11% processor and 43 to 54% graphics while the desktop is in view (the sea is the heaviest), close to nothing while it is covered, and about 500 MB of memory. On battery, that shortens the time you get.
 
@@ -58,9 +58,11 @@ Use the buttons at the bottom of the desktop, the icon beside the clock, or tell
 
 تحتاج إلى ويندوز 10 أو 11 (64 بت) وبرنامج Microsoft WebView2، وهو موجود على معظم الأجهزة. لا حاجة إلى صلاحيات المسؤول.
 
-**العوالم:** حارة العصر، سطح الدار، مرج شقائق النعمان، شط البحر، غرفة الألعاب (مجسّمة أو بكسل أو كرتون)، مكتب الشباب، دفتر الرسم. الإضاءة تتبع وقت اليوم الحقيقي، وفي كل عالم ساعة ومهام ومؤقّت وملاحظة. سهمان للتنقّل بين العوالم، أو عالم جديد كل يوم.
+**العوالم:** حارة العصر، سطح الدار، مرج شقائق النعمان، البحر، غرفة الألعاب (مجسّمة أو بكسل أو كرتون)، مكتب الشباب، دفتر الرسم. الإضاءة تتبع وقت اليوم الحقيقي، وفي كل عالم ساعة ومهام ومؤقّت وملاحظة. سهمان للتنقّل بين العوالم، أو عالم جديد كل يوم.
 
 **اليوميات:** اكتب على الورقة ما حدث اليوم وكيف كان شعورك، فيطير الكلام إلى الدفتر تحت تاريخ اليوم وتعود الورقة بيضاء. وفي آخر السنة تقلّب الصفحات يوماً بيوم، أو ترى السنة كلها بالألوان. يُفتح الدفتر برمز تختاره. الرمز يمنع الضيف من فتح الدفتر على الشاشة، لكن الملف نفسه على جهازك غير مشفّر.
+
+**البحر:** مكان هادئ بلا شخصيات ولا بيوت. صوته تسجيل حقيقي، وموجه يضيء بالأزرق في الليل. اكتب ما في نفسك على الرمل فتأخذه الموجة، ولا يُحفظ في أي مكان.
 
 **ماذا يفعل بجهازك؟**
 
