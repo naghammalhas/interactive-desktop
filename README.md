@@ -2,15 +2,35 @@
 
 A skill for Claude Code that turns the Windows desktop into a living world you can touch.
 
+![A tour of the worlds](docs/tour.gif)
+
 ![The seven worlds and the diary](docs/worlds.jpg)
 
 **[العربية بالأسفل](#بالعربية)**
 
 ## Install
 
-1. Download this repository into your skills folder, `%USERPROFILE%\.claude\skills\interactive-desktop`.
-2. Open Claude Code and say: **"Install the interactive desktop."**
-3. Answer its questions: which world, which language, which tools.
+**The easy way.** Open Claude Code and paste this:
+
+> Install this skill into my skills folder, then set up the interactive desktop: https://github.com/naghammalhas/interactive-desktop
+
+It asks which world, which language and which tools you want, and does the rest.
+
+**By hand.** With [Git](https://git-scm.com), in PowerShell:
+
+```powershell
+git clone --depth 1 https://github.com/naghammalhas/interactive-desktop "$env:USERPROFILE\.claude\skills\interactive-desktop"
+```
+
+Without Git: press **Code → Download ZIP** at the top of this page, unzip it, and put the folder at `%USERPROFILE%\.claude\skills\interactive-desktop`, so that `SKILL.md` is directly inside it.
+
+Then open a new Claude Code session and say **"Install the interactive desktop."**
+
+**Without Claude Code**, one command does the same with the usual choices:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.claude\skills\interactive-desktop\scripts\interactive-desktop.ps1" install -World toys -Lang en
+```
 
 You need 64-bit Windows 10 or 11 and Microsoft WebView2, which most PCs already have. No admin rights are needed.
 
@@ -47,15 +67,25 @@ Because the program is built on your computer, it is not signed, and antivirus s
 
 Use the buttons at the bottom of the desktop, the icon beside the clock, or tell Claude: "change the world", "stop the interactive desktop", "remove it".
 
+## Tell me what you think
+
+Did it work on your computer? Which world did you keep? Write it in [Issues](https://github.com/naghammalhas/interactive-desktop/issues), and say which Windows and graphics you have if something went wrong. If you like it, a star helps other people find it.
+
+It has been tried on one Windows 10 laptop so far, so reports from Windows 11 are especially useful.
+
 ## بالعربية
 
 سكيل لكلاود كود تحوّل سطح مكتب ويندوز إلى عالم حيّ يتفاعل معك.
 
 **التثبيت**
 
-1. نزّل هذا المستودع داخل مجلد السكيلز: `%USERPROFILE%\.claude\skills\interactive-desktop`
-2. افتح كلاود كود واكتب: **«ثبّت سطح المكتب التفاعلي»**
-3. أجب عن أسئلته: أي عالم، وأي لغة، وأي أدوات.
+افتح كلاود كود والصق هذا:
+
+> ثبّت هذه السكيل في مجلد السكيلز، ثم شغّل سطح المكتب التفاعلي: https://github.com/naghammalhas/interactive-desktop
+
+يسألك أي عالم وأي لغة وأي أدوات تريد، ثم يكمل الباقي.
+
+**يدوياً:** اضغط **Code ثم Download ZIP** أعلى الصفحة، وفكّ الضغط، وضع المجلد في `%USERPROFILE%\.claude\skills\interactive-desktop` بحيث يكون ملف `SKILL.md` بداخله مباشرة. ثم افتح جلسة جديدة في كلاود كود واكتب: **«ثبّت سطح المكتب التفاعلي»**.
 
 تحتاج إلى ويندوز 10 أو 11 (64 بت) وبرنامج Microsoft WebView2، وهو موجود على معظم الأجهزة. لا حاجة إلى صلاحيات المسؤول.
 
@@ -64,6 +94,8 @@ Use the buttons at the bottom of the desktop, the icon beside the clock, or tell
 **اليوميات:** اكتب على الورقة ما حدث اليوم وكيف كان شعورك، فيطير الكلام إلى الدفتر تحت تاريخ اليوم وتعود الورقة بيضاء. وفي آخر السنة تقلّب الصفحات يوماً بيوم، أو ترى السنة كلها بالألوان. يُفتح الدفتر برمز تختاره. الرمز يمنع الضيف من فتح الدفتر على الشاشة، لكن الملف نفسه على جهازك غير مشفّر.
 
 **البحر:** مكان هادئ بلا شخصيات ولا بيوت. صوته تسجيل حقيقي، وموجه يضيء بالأزرق في الليل. اكتب ما في نفسك على الرمل فتأخذه الموجة، ولا يُحفظ في أي مكان.
+
+**الراديو والرقص:** الراديو يشغّل الأغاني الموجودة في مجلد الموسيقى عندك، ولا توجد أغانٍ داخل السكيل. وعندما تعمل أي أغنية، من الراديو أو من أي برنامج، ترقص الألعاب على إيقاعها ثم تصطفّ للدبكة.
 
 **ماذا يفعل بجهازك؟**
 
@@ -76,6 +108,8 @@ Use the buttons at the bottom of the desktop, the icon beside the clock, or tell
 لأن البرنامج يُبنى على جهازك فهو غير موقّع، وقد يسألك برنامج الحماية عنه. اسمح به فقط إذا كنت مطمئناً إليه، والشيفرة كلها هنا للقراءة.
 
 **التغيير والإيقاف والإزالة:** من الأزرار أسفل سطح المكتب، أو من الأيقونة بجانب الساعة، أو قل لكلاود: «غيّر العالم»، «وقّف سطح المكتب التفاعلي»، «احذفه».
+
+**رأيك يهمّني:** هل عمل على جهازك؟ وأي عالم اخترت؟ اكتب ذلك في [Issues](https://github.com/naghammalhas/interactive-desktop/issues). وإذا أعجبك، فالنجمة تساعد غيرك على الوصول إليه. جُرّب حتى الآن على لابتوب واحد بويندوز 10، فتجارب ويندوز 11 مفيدة جداً.
 
 ## Licence
 
