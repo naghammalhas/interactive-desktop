@@ -28,7 +28,7 @@ You need 64-bit Windows 10 or 11 and Microsoft WebView2, which most PCs already 
 
 ![Pixel and cartoon looks](docs/looks.jpg)
 
-The light follows the real time of day. A clock, tasks, a timer and a note live inside each world, and it can move with the sound your computer plays. Two arrows take you from world to world, or let it bring a new one every day.
+The light follows the real time of day. A clock, tasks, a timer and a note live inside each world. Play a song, from the radio or from any program, and the toys dance to its beat: each on its own first, then hand in hand in a dabke row. The drawn family and the cats join in. Two arrows take you from world to world, or let it bring a new one every day.
 
 **The diary.** Write how the day felt on a sheet of paper. The words fly into the notebook under today's date, and the sheet is blank again. At the end of the year, turn the pages day by day or see the whole year in colours. The notebook opens with a code you choose. The code keeps guests out on the screen; the file on your computer is not encrypted.
 
@@ -36,9 +36,10 @@ The light follows the real time of day. A clock, tasks, a timer and a note live 
 
 - Builds a small program from the code in `host/`, using the compiler that comes with Windows, into `%USERPROFILE%\.interactive-desktop`.
 - Hides the Windows desktop icons while it runs and shows small matching ones that open the same things. Your files are never moved, renamed or deleted, and your wallpaper is not changed.
+- Has a radio with no songs in it: it plays the audio files in your own Music folder, where they stay. One button opens Fairuz on YouTube in your browser; nothing is opened until you press it.
 - Sends nothing anywhere. Sound is only measured for loudness, never recorded. What you write on the sand is not saved.
 - Does not start with Windows unless you ask for it.
-- Pauses when windows cover the desktop. Measured on one laptop with built-in Intel Iris Xe graphics at 1920×1080: about 11% processor and 43 to 54% graphics while the desktop is in view (the sea is the heaviest), close to nothing while it is covered, and about 500 MB of memory. On battery, that shortens the time you get.
+- Pauses when windows cover the desktop. Measured on one laptop with built-in Intel Iris Xe graphics at 1920×1080: about 11% processor and 43 to 54% graphics while the desktop is in view (measured before the sea was redrawn, so that world may differ), close to nothing while it is covered, and about 500 MB of memory. On battery, that shortens the time you get.
 
 Because the program is built on your computer, it is not signed, and antivirus software may ask about it. Allow it only if you are comfortable with that; the code is all here to read.
 

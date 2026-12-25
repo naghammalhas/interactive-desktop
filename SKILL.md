@@ -20,9 +20,9 @@ Windows 10 or 11 (64-bit) only. On another system, say so and stop.
    - **World:** `hara` old neighbourhood with a kite · `roof` summer night rooftop · `meadow` poppies and dandelions · `sea` a quiet real-looking sea with the sound of its waves, glowing blue at night · `toys` toys that walk, talk and decide for themselves · `desk` rainy window and dear things · `crayon` a child's drawing that came alive
    - **Look of the characters**, only for `toys`: `toy` 3D · `pixel` old games · `flat` cartoon
    - **Language** of the words on the screen: `ar` or `en`
-   - **Extras:** which of `clock,tasks,timer,notes,diary`, and whether the world may react to the sound the computer is playing (`-Sound on`). It only measures loudness; nothing is recorded.
+   - **Extras:** which of `clock,tasks,timer,notes,diary,radio`, and whether the world may react to the sound the computer is playing (`-Sound on`). It only measures loudness; nothing is recorded.
 3. Tell them what will happen: a small program is built on their computer from the code in `host/`, their Windows icons are hidden (not moved or deleted) while it runs, and the wallpaper is not touched.
-4. Run, for example: `install -World roof -Lang ar -Sound on -Tools clock,tasks,timer,notes,diary`
+4. Run, for example: `install -World roof -Lang ar -Sound on -Tools clock,tasks,timer,notes,diary,radio`
 5. It prints its status. `"running": true` means it is up. Tell them how to change and stop it (below).
 
 Do not turn on starting with Windows (`-Startup on`) unless they ask for it.
@@ -60,6 +60,12 @@ The person writes on a sheet of paper (open book icon, or the pencil on the desk
 - Its sound is a real recording and plays by itself, softly, while the desktop is in view. The small button with three bars switches it: with the desktop, behind windows too, or off. The wheel changes how loud it is.
 - "Write on the sand": what is written is drawn on the sand, and two waves take it away. It is **not saved anywhere**. For words to keep, there is the diary. Dragging on the sand draws on it.
 - Everything on the screen fades out after a few seconds without the mouse, and comes back when it moves.
+
+## The radio and dancing
+
+- The radio is a small tab in every world, and the wooden radio in `desk` works too. It plays mp3, m4a, aac, ogg, opus, wav and flac files from the user's Music folder (and folders inside it). No songs come with it: do not download or add copyrighted songs, the user copies in their own.
+- "Fairuz on YouTube" opens a YouTube search in the default browser, only when pressed.
+- With `sound` on, the toys, the drawn family and the cats dance when a song plays from any program. It takes a few seconds to be sure it is a song, and plain talking should not start a dance. Very soft music may be missed.
 
 ## Problems
 

@@ -96,6 +96,7 @@ namespace InteractiveDesktop
             CoreWebView2 c = web.CoreWebView2; CoreWebView2Settings s = c.Settings;
             s.AreDefaultContextMenusEnabled = false; s.AreDevToolsEnabled = false; s.IsStatusBarEnabled = false; s.IsZoomControlEnabled = false; s.IsReputationCheckingRequired = false; s.IsPasswordAutosaveEnabled = false; s.IsGeneralAutofillEnabled = false; s.AreBrowserAcceleratorKeysEnabled = false;
             c.SetVirtualHostNameToFolderMapping("interactive-desktop.example", Path.Combine(Program.Root, "worlds"), CoreWebView2HostResourceAccessKind.DenyCors);
+            songs.Serve(c, c.Environment);
             c.NavigationStarting += delegate(object x, CoreWebView2NavigationStartingEventArgs n) { if (!n.Uri.StartsWith(Origin)) n.Cancel = true; };
             c.NewWindowRequested += delegate(object x, CoreWebView2NewWindowRequestedEventArgs n) { n.Handled = true; };
             c.PermissionRequested += delegate(object x, CoreWebView2PermissionRequestedEventArgs n) { n.State = CoreWebView2PermissionState.Deny; };
@@ -170,16 +171,30 @@ namespace InteractiveDesktop
                 case "set": Put(S(m, "key"), m.ContainsKey("value") ? m["value"] : null); break;
                 case "save": try { KeepCopy(); Write(UserFile, js.Serialize(m["mine"])); } catch (Exception ex) { Program.Log("mine " + ex.Message); } break;
                 case "type": Type(m); break;
+                case "radio": Radio(S(m, "do")); break;
                 case "stop": Close(); break;
                 case "log": Program.Log("page " + S(m, "s")); break;
             }
         }
         void Put(string k, object v)
         {
-            if (Array.IndexOf(new string[] { "world", "look", "lang", "sound", "time", "tools", "windowsIcons", "talk", "clock24", "daily", "dailyOn", "waves", "wavesVol" }, k) < 0) return;
+            if (Array.IndexOf(new string[] { "world", "look", "lang", "sound", "time", "tools", "windowsIcons", "talk", "clock24", "daily", "dailyOn", "waves", "wavesVol", "radioVol" }, k) < 0) return;
             set[k] = v; SaveSettings();
             if (k == "sound") { if (On("sound", true)) audio.Start(); else audio.Stop(); }
             if (k == "lang") { SendItems(); Tray(); }
+        }
+        // ---- the radio: names of the songs in the Music folder, and two places it can open. Songs are only played, never copied or sent.
+        static string Music { get { return Environment.GetFolderPath(Environment.SpecialFolder.MyMusic); } } readonly Songs songs = new Songs(Music);
+        void Radio(string what)
+        {
+            try
+            {
+                if (what == "folder") { Process.Start(new ProcessStartInfo(Music) { UseShellExecute = true }); return; }
+                if (what == "web") { Process.Start(new ProcessStartInfo("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(Ar ? "\u0641\u064a\u0631\u0648\u0632" : "Fairuz songs")) { UseShellExecute = true }); return; }
+                if (what != "list") return;
+                ThreadPool.QueueUserWorkItem(delegate { List<object> l; try { l = songs.Read(); } catch { l = new List<object>(); } try { BeginInvoke(new Action(delegate { Send("songs", "items", l); })); } catch { } });
+            }
+            catch (Exception e) { Program.Log("radio " + e.Message); }
         }
         void Icons(bool on) { Native.ShowIcons(on); Put("windowsIcons", on); Send("icons", "on", on); Tray(); }
 

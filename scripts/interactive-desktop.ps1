@@ -1,6 +1,6 @@
 <#
 Interactive Desktop - one script for everything. No admin rights, nothing is downloaded.
-  install   [-World ..] [-Look ..] [-Lang ..] [-Time ..] [-Sound on|off] [-Tools clock,tasks,timer,notes,diary|none] [-Icons world|windows] [-Startup on|off]
+  install   [-World ..] [-Look ..] [-Lang ..] [-Time ..] [-Sound on|off] [-Tools clock,tasks,timer,notes,diary,radio|none] [-Icons world|windows] [-Startup on|off]
   set       same options, changes a desktop that is already installed
   start | stop | status
   uninstall [-KeepNotes | -DeleteNotes]   (one of the two is needed when there is a diary, a task or a note)
@@ -55,7 +55,7 @@ function Save-Settings($h) {
   if ($World) { $h.world = $World }; if ($Look) { $h.look = $Look }; if ($Lang) { $h.lang = $Lang }; if ($Time) { $h.time = $Time }
   if ($Sound) { $h.sound = ($Sound -eq 'on') }; if ($Icons) { $h.windowsIcons = ($Icons -eq 'windows') }; if ($Startup) { $h.startWithWindows = ($Startup -eq 'on') }
   if ($Daily) { $h.daily = ($Daily -eq 'on'); $h.dailyOn = '' }   # the next world each new day
-  if ($Tools) { $t = $Tools.ToLower() -split '[,\s]+'; $bad = $t | Where-Object { $_ -and $_ -notin 'clock', 'tasks', 'timer', 'notes', 'diary', 'none' }; if ($bad) { throw "Unknown tool: $bad" }; $h.tools = @{ clock = ($t -contains 'clock'); tasks = ($t -contains 'tasks'); timer = ($t -contains 'timer'); notes = ($t -contains 'notes'); diary = ($t -contains 'diary') } }
+  if ($Tools) { $t = $Tools.ToLower() -split '[,\s]+'; $bad = $t | Where-Object { $_ -and $_ -notin 'clock', 'tasks', 'timer', 'notes', 'diary', 'radio', 'none' }; if ($bad) { throw "Unknown tool: $bad" }; $h.tools = @{ clock = ($t -contains 'clock'); tasks = ($t -contains 'tasks'); timer = ($t -contains 'timer'); notes = ($t -contains 'notes'); diary = ($t -contains 'diary'); radio = ($t -contains 'radio') } }
   [void](New-Item -ItemType Directory -Force $Data); [IO.File]::WriteAllText($SetFile, ($h | ConvertTo-Json -Depth 5), $Utf8)
 }
 function Show-Status {

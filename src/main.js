@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { COMMON } from './glsl.js'; import { palette, sunElevation, moonPhase } from './day.js'; import { makeUI } from './ui.js'; import { DEMO } from './icons.js'; import { REG } from './registry.js';
+import * as THREE from 'three'; import { COMMON } from './glsl.js'; import { palette, sunElevation, moonPhase } from './day.js'; import { makeUI } from './ui.js'; import { DEMO } from './icons.js'; import { REG } from './registry.js'; import { makeMusic } from './music.js'; import { makeRadio } from './radio.js';
 // every 3D thing goes through the same film response as the painted plates, so they belong together
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*\{\s*return color;\s*\}/, 'vec3 CustomToneMapping(vec3 x){x=max(x,0.)*toneMappingExposure*.92;return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}');
 const host = window.chrome?.webview, q = new URLSearchParams(location.search);
@@ -9,7 +9,7 @@ app.put = (k, v) => { app.set[k] = v; app.send({ t: 'set', key: k, value: v }); 
 app.save = () => app.send({ t: 'save', mine: app.mine });
 const FIX = { morning: [7.4, 1], noon: [11.6, 1], golden: [15.35, 0], dusk: [16.55, 0], night: [21, 0] };
 app.day = () => { const d = new Date(), f = FIX[q.get('time') || app.set.time], h = f ? f[0] : d.getHours() + d.getMinutes() / 60; return palette(f && app.set.time === 'night' ? -14 : sunElevation(f ? new Date(d.getFullYear(), 11, 20) : d, h), f ? f[1] : h < 12); };
-const ui = app.ui = makeUI(app);
+app.radio = makeRadio(app); app.music = makeMusic(app); const ui = app.ui = makeUI(app);
 function size() { const d = Math.min(devicePixelRatio, 1920 / innerWidth) * (app.world?.scale || 1); r.setPixelRatio(d); r.setSize(innerWidth, innerHeight); app.world?.resize?.(); }
 addEventListener('resize', () => { size(); ui.refresh(); });
 // ---- worlds ---------------------------------------------------------------------------------------------
@@ -41,14 +41,14 @@ const wait = {}; app.type = (e, value, multi, cb) => {
 app.onIcons = on => { app.winIcons = on; ui.refresh(); };
 host?.addEventListener('message', ({ data: m }) => {
   if (m.t === 'mouse') pointer(m.k, m.x * innerWidth, m.y * innerHeight, m.w); else if (m.t === 'audio') { app.raw = m; app.heard = 0; } else if (m.t === 'pause') { app.paused = m.on; app.world?.pause?.(m.on); if (!m.on) { last = 0; requestAnimationFrame(loop); } }
-  else if (m.t === 'init') { Object.assign(app.set, m.settings || {}); if (m.mine) { app.mine.tasks = m.mine.tasks || []; app.mine.note = m.mine.note || ''; app.mine.toys = m.mine.toys || {}; app.mine.diary = m.mine.diary || {}; app.mine.lock = m.mine.lock; } start(); } else if (m.t === 'items') { app.items = m.items; ui.layoutIcons(); } else if (m.t === 'icons') app.onIcons(m.on); else if (m.t === 'typed') { if (m.ok) wait[m.id]?.(m.text); delete wait[m.id]; } else if (m.t === 'battery') app.battery = m.on; else if (m.t === 'chooser') ui.sheet(true);
+  else if (m.t === 'init') { Object.assign(app.set, m.settings || {}); if (m.mine) { app.mine.tasks = m.mine.tasks || []; app.mine.note = m.mine.note || ''; app.mine.toys = m.mine.toys || {}; app.mine.diary = m.mine.diary || {}; app.mine.lock = m.mine.lock; } start(); } else if (m.t === 'songs') app.radio.songs(m.items); else if (m.t === 'items') { app.items = m.items; ui.layoutIcons(); } else if (m.t === 'icons') app.onIcons(m.on); else if (m.t === 'typed') { if (m.ok) wait[m.id]?.(m.text); delete wait[m.id]; } else if (m.t === 'battery') app.battery = m.on; else if (m.t === 'chooser') ui.sheet(true);
 });
 // ---- the loop: 30 pictures a second is smooth for calm scenes and keeps the laptop cool ----------------------------
 let last = 0, acc = 0, fr = 0, ft = 0, cost = 0, palT = 0;
 function loop(n) {
   if (app.paused) return; requestAnimationFrame(loop); const step = app.battery ? 49 : app.idle > 90 ? 40 : 32; if (n - last < step - 6) return; const dt = Math.min(.1, last ? (n - last) / 1000 : .033); last = n; app.dt = dt; app.t += dt; app.idle += dt;
   const k = 1 - Math.exp(-dt * 3.2), over = app.over; app.sm.x += ((over ? app.px / innerWidth : .5 + Math.sin(app.t * .11) * .25) - app.sm.x) * k * .8; app.sm.y += ((over ? app.py / innerHeight : .5) - app.sm.y) * k * .8; app.pvx *= Math.exp(-dt * 9); app.pvy *= Math.exp(-dt * 9);
-  app.heard = (app.heard || 0) + dt; const a = app.audio, w = app.heard > .3 ? { l: 0, m: 0, h: 0 } : app.raw; for (const c of 'lmh') a[c] += ((w[c] || 0) - a[c]) * Math.min(1, dt * (w[c] > a[c] ? 16 : 4)); app.beat = Math.max(app.beat * Math.exp(-dt * 6), Math.max(0, (w.l || 0) - (app.avg || 0) - .07) * 3); app.avg = (app.avg || 0) + ((w.l || 0) - (app.avg || 0)) * dt * 1.6; app.beat = Math.min(1, app.beat);
+  app.heard = (app.heard || 0) + dt; const a = app.audio, w = app.heard > .3 ? { l: 0, m: 0, h: 0 } : app.raw; for (const c of 'lmh') a[c] += ((w[c] || 0) - a[c]) * Math.min(1, dt * (w[c] > a[c] ? 16 : 4)); app.beat = Math.max(app.beat * Math.exp(-dt * 6), Math.max(0, (w.l || 0) - (app.avg || 0) - .07) * 3); app.avg = (app.avg || 0) + ((w.l || 0) - (app.avg || 0)) * dt * 1.6; app.beat = Math.min(1, app.beat); app.music.update(dt);
   const W = app.world; if (!W) return; const c0 = performance.now(); palT -= dt; if (palT < 0 || !app.pal) { palT = .5; const p = app.day(); document.body.classList.toggle('dark', p.night > .5); app.target = p; if (!app.pal) app.pal = p; ui.clock(); } if (app.pal !== app.target) app.pal = blend(app.pal, app.target, Math.min(1, dt * 1.4));
   try { W.update(dt, app.t); if (W.draw) W.draw(r); else { r.clear(); r.render(W.scene, W.cam); } ui.swing(dt); } catch (e) { if (!window.__err) { window.__err = String(e.stack || e); app.send({ t: 'log', s: window.__err }); } }
   cost += performance.now() - c0; fr++; ft += dt; if (ft > 2) { window.__fps = +(fr / ft).toFixed(1); window.__ms = +(cost / fr).toFixed(2); fr = ft = cost = 0; }
