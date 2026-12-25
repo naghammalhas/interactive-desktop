@@ -54,7 +54,7 @@ export function makeUI(app) {
       sheet() { sheet(!veil.classList.contains('on')); }, sheetx() { sheet(false); }, world() { sheet(false); app.go(e.dataset.w); }, time() { app.put('time', e.dataset.k); sheet(true); }, look() { app.put('look', e.dataset.k); sheet(false); if (app.set.world !== 'toys') app.go('toys'); else app.go('toys', true); },
       sound() { app.put('sound', app.set.sound === false); sheet(true); }, win() { app.send({ t: 'icons', on: !app.winIcons }); if (!app.host) app.onIcons(!app.winIcons); }, lang() { app.put('lang', app.set.lang === 'ar' ? 'en' : 'ar'); U.refresh(); sheet(true); }, stop() { app.send({ t: 'stop' }); } }[a] || (() => { }))();
   };
-  U.near = (x, y) => { pill.classList.toggle('near', y > innerHeight - 170 && Math.abs(x - innerWidth / 2) < 330 || veil.classList.contains('on')); };
+  U.near = (x, y) => { const b = pill.getBoundingClientRect(); pill.classList.toggle('near', x > b.left - 150 && x < b.right + 150 && y > b.top - 120 || veil.classList.contains('on')); };
   U.close = () => { let r = all.classList.contains('on') || veil.classList.contains('on'); showAll(false); sheet(false); if (open) { open = null; draw(); r = true; } return r; };
   U.config = c => { cfg = c; document.body.dataset.world = c.name; U.refresh(); };
   U.refresh = () => { document.documentElement.lang = app.set.lang; document.body.classList.toggle('winicons', !!app.winIcons); U.layoutIcons(); draw(); drawPill(); U.clock(true); };

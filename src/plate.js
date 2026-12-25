@@ -14,26 +14,30 @@ export async function plate(name, app, opt = {}) {
     vertexShader: 'varying vec2 q;void main(){q=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader: `precision highp float;varying vec2 q;uniform sampler2D uD,uA;uniform vec2 uV,uO,uTan,uP;uniform float uNear,uIF,uHov,uHk;uniform mat3 uR;uniform vec4 uFog;
 ${G.map((g, i) => `uniform sampler2D l${i};uniform vec3 w${i};`).join('')}${B.map((g, i) => `uniform sampler2D b${i};uniform vec3 v${i};`).join('')}
-${COMMON}${SKY}${opt.glsl || ''}
+${COMMON}${SKY}${opt.glsl || 'vec3 back(vec3 d,vec2 uv){return skyc(d);}'}
 float iz(vec2 u){vec2 t=texture2D(uD,u).rg;return (t.r*65280.+t.g*255.)/65535./uNear;}
 void main(){vec2 n=q*uV,o=uO/uTan;vec2 m=n;float z=0.;
- // walk from near to far so that things in front hide what is behind them
- for(int i=0;i<5;i++){z=iz(m*.5+.5);m=n+o*(z-uIF);}
+ // March from near to far and stop at the first surface that really is there. Where the view has moved past the edge
+ // of something, nothing matches: borrow the background right beside it instead of repeating the edge.
+ float zm=1./uNear,dz=zm/26.;float hit=0.;vec2 ow=o;
+ for(int i=0;i<=26;i++){float zi=zm-dz*float(i);vec2 t=n+ow*(zi-uIF);float w=iz(t*.5+.5);if(abs(w-zi)<=dz*.62){m=t;z=w;hit=1.;break;}}
+ if(hit>.5){for(int k=0;k<2;k++){vec2 t=n+ow*(z-uIF);float w=iz(t*.5+.5);if(abs(w-z)<dz){m=t;z=w;}}}
+ else{m=n-ow*uIF;float w0=iz(m*.5+.5);vec2 st=normalize(ow+1e-5)*vec2(.0021);float best=w0;vec2 bm=m;for(int i=1;i<14;i++){vec2 q1=m+st*float(i),q2=m-st*float(i);float a1=iz(q1*.5+.5),a2=iz(q2*.5+.5);if(a1<best*.7){best=a1;bm=q1;break;}if(a2<best*.7){best=a2;bm=q2;break;}}m=bm;}
  vec2 uv=clamp(m*.5+.5,.0005,.9995);z=iz(uv);
  vec3 c=vec3(0.);${G.map((g, i) => `{vec3 t=texture2D(l${i},uv).rgb;c+=pow(t,vec3(2.2))*w${i};}`).join('')}
  float a=texture2D(uA,uv).r;float Z=1./max(z,1e-5);float hv=0.;
  if(uHov>.5){float id=texture2D(uD,uv).b*255.;hv=step(abs(id-uHov),.5)*uHk;c*=1.+hv*.45;c+=hv*vec3(.05,.035,.015);}
- c=mix(c,uFog.rgb,clamp(1.-exp(-Z*uFog.a),0.,1.));
- if(a<.995){vec3 d=normalize(uR*vec3(m*uTan,-1.));c=mix(skyc(d),c,a);}
- ${B.map((g, i) => `{vec3 t=texture2D(b${i},uv).rgb;c+=pow(t,vec3(2.2))*v${i};}`).join('')}
+ c=mix(c,uFog.rgb*a,clamp(1.-exp(-Z*uFog.a),0.,1.));
+ if(a<.995){vec3 d=normalize(uR*vec3(m*uTan,-1.));c+=(back(d,uv))*(1.-a);}
+ ${B.map((g, i) => `{vec3 t=texture2D(b${i},n*.5+.5).rgb;c+=pow(t,vec3(2.2))*v${i};}`).join('')}
  ${opt.main || ''}
  float vg=dot(q*vec2(.62,.7),q*vec2(.62,.7));c*=1.-.30*vg*vg;
  gl_FragColor=vec4(outc(c,gl_FragCoord.xy),1.);
  float vz=a<.5?900.:Z;gl_FragDepth=clamp((-uP.x*vz+uP.y)/vz*.5+.5,0.,1.);}` });
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); quad.frustumCulled = false; quad.renderOrder = -1000;
+  Object.assign(U, opt.uniforms || {}); const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); quad.frustumCulled = false; quad.renderOrder = -1000;
   const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false; const M = new THREE.Matrix4().set(...meta.matrix.flat()); const off = new THREE.Vector2(); const near = .08, far = 1000; const V = new THREE.Vector2();
   const P = { quad, cam, U, meta, groups: G,
-    set(g, rgb, k = 1) { const i = G.indexOf(g); if (i >= 0) U['w' + i].value.set(rgb[0], rgb[1], rgb[2]).multiplyScalar(k * meta.scale[g]); const j = B.indexOf(g); if (j >= 0) U['v' + j].value.set(rgb[0], rgb[1], rgb[2]).multiplyScalar(k * meta.bloomScale[g] * (opt.bloom ?? .55)); },
+    set(g, rgb, k = 1) { const i = G.indexOf(g); if (i >= 0) U['w' + i].value.set(rgb[0], rgb[1], rgb[2]).multiplyScalar(k * meta.scale[g]); const j = B.indexOf(g); if (j >= 0) U['v' + j].value.set(rgb[0] ** .7, rgb[1] ** .7, rgb[2] ** .7).multiplyScalar(k * meta.bloomScale[g] * (opt.bloom ?? .55)); },
     bloom(g, rgb, k) { const j = B.indexOf(g); if (j >= 0) U['v' + j].value.set(...rgb).multiplyScalar(k * meta.bloomScale[g]); },
     sky(p) { U.uZen.value.set(...p.zen); U.uHor.value.set(...p.hor); U.uCloud.value.set(...p.cloud); U.uStars.value = p.stars; U.uMoonP.value = app.moon; },
     fog(c, k) { U.uFog.value.set(c[0], c[1], c[2], k); },
