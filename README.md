@@ -38,7 +38,7 @@ The light follows the real time of day. A clock, tasks, a timer and a note live 
 - Hides the Windows desktop icons while it runs and shows small matching ones that open the same things. Your files are never moved, renamed or deleted, and your wallpaper is not changed.
 - Sends nothing anywhere. Sound is only measured for loudness, never recorded.
 - Does not start with Windows unless you ask for it.
-- Pauses when windows cover the desktop. Measured on one laptop with built-in Intel Iris Xe graphics at 1920×1080: about 11% processor and 43% graphics while the desktop is in view, close to nothing while it is covered, and about 500 MB of memory. On battery, that shortens the time you get.
+- Pauses when windows cover the desktop. Measured on one laptop with built-in Intel Iris Xe graphics at 1920×1080: about 11% processor and 43 to 54% graphics while the desktop is in view (the sea is the heaviest), close to nothing while it is covered, and about 500 MB of memory. On battery, that shortens the time you get.
 
 Because the program is built on your computer, it is not signed, and antivirus software may ask about it. Allow it only if you are comfortable with that; the code is all here to read.
 
