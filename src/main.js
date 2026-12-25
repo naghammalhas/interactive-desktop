@@ -41,7 +41,7 @@ const wait = {}; app.type = (e, value, multi, cb) => {
 app.onIcons = on => { app.winIcons = on; ui.refresh(); };
 host?.addEventListener('message', ({ data: m }) => {
   if (m.t === 'mouse') pointer(m.k, m.x * innerWidth, m.y * innerHeight, m.w); else if (m.t === 'audio') { app.raw = m; app.heard = 0; } else if (m.t === 'pause') { app.paused = m.on; if (!m.on) { last = 0; requestAnimationFrame(loop); } }
-  else if (m.t === 'init') { Object.assign(app.set, m.settings || {}); if (m.mine) { app.mine.tasks = m.mine.tasks || []; app.mine.note = m.mine.note || ''; app.mine.toys = m.mine.toys || {}; app.mine.diary = m.mine.diary || {}; app.mine.draft = m.mine.draft || ''; } start(); } else if (m.t === 'items') { app.items = m.items; ui.layoutIcons(); } else if (m.t === 'icons') app.onIcons(m.on); else if (m.t === 'typed') { if (m.ok) wait[m.id]?.(m.text); delete wait[m.id]; } else if (m.t === 'battery') app.battery = m.on; else if (m.t === 'chooser') ui.sheet(true);
+  else if (m.t === 'init') { Object.assign(app.set, m.settings || {}); if (m.mine) { app.mine.tasks = m.mine.tasks || []; app.mine.note = m.mine.note || ''; app.mine.toys = m.mine.toys || {}; app.mine.diary = m.mine.diary || {}; app.mine.lock = m.mine.lock; } start(); } else if (m.t === 'items') { app.items = m.items; ui.layoutIcons(); } else if (m.t === 'icons') app.onIcons(m.on); else if (m.t === 'typed') { if (m.ok) wait[m.id]?.(m.text); delete wait[m.id]; } else if (m.t === 'battery') app.battery = m.on; else if (m.t === 'chooser') ui.sheet(true);
 });
 // ---- the loop: 30 pictures a second is smooth for calm scenes and keeps the laptop cool ----------------------------
 let last = 0, acc = 0, fr = 0, ft = 0, cost = 0, palT = 0;
@@ -54,7 +54,7 @@ function loop(n) {
   cost += performance.now() - c0; fr++; ft += dt; if (ft > 2) { window.__fps = +(fr / ft).toFixed(1); window.__ms = +(cost / fr).toFixed(2); fr = ft = cost = 0; }
 }
 const blend = (a, b, t) => { const o = {}; for (const k in b) o[k] = Array.isArray(b[k]) ? b[k].map((x, i) => a[k][i] + (x - a[k][i]) * t) : a[k] + (b[k] - a[k]) * t; return o; };
-let started = false; async function start() { if (started) return; started = true; for (const k of ['world', 'look', 'lang', 'time']) if (q.get(k)) app.set[k] = q.get(k); await document.fonts.load('700 30px Playpen', 'اَ1a').catch(() => { }); await app.go(app.set.world); requestAnimationFrame(loop); }
+let started = false; async function start() { if (started) return; started = true; for (const k of ['world', 'look', 'lang', 'time']) if (q.get(k)) app.set[k] = q.get(k); await document.fonts.load('700 30px Playpen', 'اَ1a').catch(() => { }); await app.go(app.set.world); setInterval(() => { if (!app.set.daily || app.overUI && app.idle < 60) return; const d = new Date().toDateString(); if (app.set.dailyOn === d) return; app.put('dailyOn', d); app.go(app.worlds[(app.worlds.indexOf(app.set.world) + 1) % app.worlds.length]); }, 20000); requestAnimationFrame(loop); }
 app.start = start;
 if (host) app.send({ t: 'ready' }); else { app.items = DEMO(q.get('lang') || app.set.lang); app.mine.tasks = (q.get('lang') === 'en' ? [['Water the plants', 1], ['Read ten pages', 0], ['Call grandma', 0]] : [['سقي الزرع', 1], ['قراءة عشر صفحات', 0], ['مكالمة جدتي', 0]]).map(x => ({ t: x[0], d: !!x[1] })); start(); }
 

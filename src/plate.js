@@ -1,6 +1,6 @@
 // Shows a painted plate as a live picture: every light in it can be turned, coloured and dimmed,
 // it has real depth (so the view shifts a little with the pointer and 3D things can stand inside it),
-// and every object knows its number (so it can be clicked).
+// (with solid: true they also hide behind what is painted in front of them), and every object knows its number (so it can be clicked).
 import * as THREE from 'three'; import { COMMON, SKY } from './glsl.js';
 const load = (u, o = {}) => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = o.near ? THREE.NearestFilter : THREE.LinearFilter; ok(t); }, undefined, no));
 export async function plate(name, app, opt = {}) {
@@ -10,12 +10,13 @@ export async function plate(name, app, opt = {}) {
   const U = { uD: { value: T[G.length] }, uA: { value: T[G.length + 1] }, uV: { value: new THREE.Vector2(.92, .92) }, uO: { value: new THREE.Vector2() }, uTan: { value: new THREE.Vector2(tx, ty) }, uNear: { value: meta.near }, uIF: { value: 1 / bias }, uR: { value: new THREE.Matrix3() }, uP: { value: new THREE.Vector2() },
     uFog: { value: new THREE.Vector4(0, 0, 0, 0) }, uHov: { value: 0 }, uHk: { value: 0 }, uT: { value: 0 }, uZen: { value: new THREE.Vector3() }, uHor: { value: new THREE.Vector3() }, uCloud: { value: new THREE.Vector3() }, uMoonDir: { value: new THREE.Vector3(...(opt.moon || [.35, 1, .55])).normalize() }, uSunDir: { value: new THREE.Vector3(...(opt.sun || [-.5, .6, .3])).normalize() }, uStars: { value: 0 }, uMoonP: { value: .2 }, uCover: { value: opt.cover ?? .56 }, uSat: { value: opt.sat ?? 1.18 } };
   G.forEach((g, i) => { U['l' + i] = { value: T[i] }; U['w' + i] = { value: new THREE.Vector3(1, 1, 1) }; }); B.forEach((g, i) => { U['b' + i] = { value: T[G.length + 2 + i] }; U['v' + i] = { value: new THREE.Vector3() }; U['z' + i] = { value: meta.bloomZ?.[g] ?? 1 / bias }; });
-  const mat = new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: true, depthFunc: THREE.AlwaysDepth, toneMapped: false,
+  const mat = new THREE.ShaderMaterial({ uniforms: U, depthTest: !!opt.solid, depthWrite: true, depthFunc: THREE.AlwaysDepth, toneMapped: false,
     vertexShader: 'varying vec2 q;void main(){q=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader: `precision highp float;varying vec2 q;uniform sampler2D uD,uA;uniform vec2 uV,uO,uTan,uP;uniform float uSat,uNear,uIF,uHov,uHk;uniform mat3 uR;uniform vec4 uFog;
 ${G.map((g, i) => `uniform sampler2D l${i};uniform vec3 w${i};`).join('')}${B.map((g, i) => `uniform sampler2D b${i};uniform vec3 v${i};uniform float z${i};`).join('')}
-${COMMON}${SKY}${opt.glsl || 'vec3 back(vec3 d,vec2 uv){return skyc(d);}'}
 float iz(vec2 u){vec2 t=texture2D(uD,u).rg;return (t.r*65280.+t.g*255.)/65535./uNear;}
+vec3 lit(vec2 u){vec3 c=vec3(0.);${G.map((g, i) => `{vec3 t=texture2D(l${i},u).rgb;c+=pow(t,vec3(2.2))*w${i};}`).join('')}return c;}
+${COMMON}${SKY}${opt.glsl || 'vec3 back(vec3 d,vec2 uv){return skyc(d);}'}
 void main(){vec2 n=q*uV,o=uO/uTan;vec2 m=n;float z=0.;
  // March from near to far and stop at the first surface that really is there. Where the view has moved past the edge
  // of something, nothing matches: borrow the background right beside it instead of repeating the edge.

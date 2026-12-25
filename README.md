@@ -2,7 +2,7 @@
 
 A skill for Claude Code that turns the Windows desktop into a living world you can touch.
 
-![The six worlds](docs/worlds.jpg)
+![The seven worlds and the diary](docs/worlds.jpg)
 
 **[العربية بالأسفل](#بالعربية)**
 
@@ -21,13 +21,16 @@ You need 64-bit Windows 10 or 11 and Microsoft WebView2, which most PCs already 
 | The Old Neighbourhood | a kite on your pointer, laundry, a cat, sparrows, a ball to kick |
 | The Rooftop | stars that join up, fireflies in a jar, a lantern |
 | The Poppy Meadow | poppies that bend, dandelions to blow, butterflies, a cat on a swing |
-| The Toy Room | toys that walk, talk to each other and answer you, in 3D, pixel or cartoon style |
+| The Blue Bay | clear water that runs up the sand, paper boats, dolphins, a shy crab, a lighthouse |
+| The Toy Room | toys with moods, friendships and plans of their own, who decide what to do and talk about it, in 3D, pixel or cartoon style |
 | The Desk by the Window | rain, a radio, cassettes, a notebook, a cup of tea |
 | The Crayon Book | a child's drawing that came alive, and you can draw on it |
 
 ![Pixel and cartoon looks](docs/looks.jpg)
 
-The light follows the real time of day. A clock, tasks, a timer and a note live inside each world, and it can move with the sound your computer plays.
+The light follows the real time of day. A clock, tasks, a timer and a note live inside each world, and it can move with the sound your computer plays. Two arrows take you from world to world, or let it bring a new one every day.
+
+**The diary.** Write how the day felt on a sheet of paper. The words fly into the notebook under today's date, and the sheet is blank again. At the end of the year, turn the pages day by day or see the whole year in colours. The notebook opens with a code you choose. The code keeps guests out on the screen; the file on your computer is not encrypted.
 
 ## What it does to your computer
 
@@ -55,7 +58,9 @@ Use the buttons at the bottom of the desktop, the icon beside the clock, or tell
 
 تحتاج إلى ويندوز 10 أو 11 (64 بت) وبرنامج Microsoft WebView2، وهو موجود على معظم الأجهزة. لا حاجة إلى صلاحيات المسؤول.
 
-**العوالم:** حارة العصر، سطح الدار، مرج شقائق النعمان، غرفة الألعاب (مجسّمة أو بكسل أو كرتون)، مكتب الشباب، دفتر الرسم. الإضاءة تتبع وقت اليوم الحقيقي، وفي كل عالم ساعة ومهام ومؤقّت وملاحظة.
+**العوالم:** حارة العصر، سطح الدار، مرج شقائق النعمان، شط البحر، غرفة الألعاب (مجسّمة أو بكسل أو كرتون)، مكتب الشباب، دفتر الرسم. الإضاءة تتبع وقت اليوم الحقيقي، وفي كل عالم ساعة ومهام ومؤقّت وملاحظة. سهمان للتنقّل بين العوالم، أو عالم جديد كل يوم.
+
+**اليوميات:** اكتب على الورقة ما حدث اليوم وكيف كان شعورك، فيطير الكلام إلى الدفتر تحت تاريخ اليوم وتعود الورقة بيضاء. وفي آخر السنة تقلّب الصفحات يوماً بيوم، أو ترى السنة كلها بالألوان. يُفتح الدفتر برمز تختاره. الرمز يمنع الضيف من فتح الدفتر على الشاشة، لكن الملف نفسه على جهازك غير مشفّر.
 
 **ماذا يفعل بجهازك؟**
 

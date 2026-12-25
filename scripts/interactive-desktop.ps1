@@ -1,13 +1,13 @@
 <#
 Interactive Desktop - one script for everything. No admin rights, nothing is downloaded.
-  install   [-World ..] [-Look ..] [-Lang ..] [-Time ..] [-Sound on|off] [-Tools clock,tasks,timer,notes|none] [-Icons world|windows] [-Startup on|off]
+  install   [-World ..] [-Look ..] [-Lang ..] [-Time ..] [-Sound on|off] [-Tools clock,tasks,timer,notes,diary|none] [-Icons world|windows] [-Startup on|off]
   set       same options, changes a desktop that is already installed
   start | stop | status
-  uninstall [-KeepNotes]
+  uninstall [-KeepNotes | -DeleteNotes]   (one of the two is needed when there is a diary, a task or a note)
 #>
 param(
   [Parameter(Position = 0)][ValidateSet('install', 'set', 'start', 'stop', 'status', 'uninstall')][string]$Action = 'status',
-  [ValidateSet('hara', 'roof', 'meadow', 'toys', 'desk', 'crayon')][string]$World,
+  [ValidateSet('hara', 'roof', 'meadow', 'sea', 'toys', 'desk', 'crayon')][string]$World,
   [ValidateSet('toy', 'pixel', 'flat')][string]$Look,
   [ValidateSet('ar', 'en')][string]$Lang,
   [ValidateSet('real', 'morning', 'noon', 'golden', 'dusk', 'night')][string]$Time,
@@ -15,7 +15,9 @@ param(
   [string]$Tools,
   [ValidateSet('world', 'windows')][string]$Icons,
   [ValidateSet('on', 'off')][string]$Startup,
-  [switch]$KeepNotes
+  [ValidateSet('on', 'off')][string]$Daily,
+  [switch]$KeepNotes,
+  [switch]$DeleteNotes
 )
 $ErrorActionPreference = 'Stop'
 $Repo = Split-Path $PSScriptRoot -Parent
@@ -52,7 +54,8 @@ function Read-Settings { $h = @{}; if (Test-Path $SetFile) { (([IO.File]::ReadAl
 function Save-Settings($h) {
   if ($World) { $h.world = $World }; if ($Look) { $h.look = $Look }; if ($Lang) { $h.lang = $Lang }; if ($Time) { $h.time = $Time }
   if ($Sound) { $h.sound = ($Sound -eq 'on') }; if ($Icons) { $h.windowsIcons = ($Icons -eq 'windows') }; if ($Startup) { $h.startWithWindows = ($Startup -eq 'on') }
-  if ($Tools) { $t = $Tools.ToLower() -split '[,\s]+'; $bad = $t | Where-Object { $_ -and $_ -notin 'clock', 'tasks', 'timer', 'notes', 'none' }; if ($bad) { throw "Unknown tool: $bad" }; $h.tools = @{ clock = ($t -contains 'clock'); tasks = ($t -contains 'tasks'); timer = ($t -contains 'timer'); notes = ($t -contains 'notes') } }
+  if ($Daily) { $h.daily = ($Daily -eq 'on'); $h.dailyOn = '' }   # the next world each new day
+  if ($Tools) { $t = $Tools.ToLower() -split '[,\s]+'; $bad = $t | Where-Object { $_ -and $_ -notin 'clock', 'tasks', 'timer', 'notes', 'diary', 'none' }; if ($bad) { throw "Unknown tool: $bad" }; $h.tools = @{ clock = ($t -contains 'clock'); tasks = ($t -contains 'tasks'); timer = ($t -contains 'timer'); notes = ($t -contains 'notes'); diary = ($t -contains 'diary') } }
   [void](New-Item -ItemType Directory -Force $Data); [IO.File]::WriteAllText($SetFile, ($h | ConvertTo-Json -Depth 5), $Utf8)
 }
 function Show-Status {
@@ -93,9 +96,14 @@ switch ($Action) {
   'status' { Show-Status }
   'uninstall' {
     if (-not (Test-Path $App)) { 'Not installed.'; return }
+    $mine = Join-Path $Data 'mine.json'
+    if ((Test-Path $mine) -and -not $KeepNotes -and -not $DeleteNotes) {
+      $has = $true; try { $m = [IO.File]::ReadAllText($mine, $Utf8) | ConvertFrom-Json; $has = (@($m.diary.PSObject.Properties).Count -gt 0) -or (@($m.tasks).Count -gt 0) -or [bool]$m.note } catch { }
+      if ($has) { throw 'There is a diary, a task or a note on this computer. Nothing was removed. Ask the person: run again with -KeepNotes to save a copy in their user folder, or with -DeleteNotes to delete it for good.' }
+    }
     if ((Test-Path $Exe) -and -not (Get-Running)) { try { [void](Start-Desktop) } catch { 'The program could not be started to tidy up: if "Interactive Desktop" is still in the Start menu, delete that shortcut by hand.' } }   # the program itself removes its Start menu shortcut and startup entry
     Stop-Desktop 'uninstall'
-    if ($KeepNotes -and (Test-Path (Join-Path $Data 'mine.json'))) { $k = Join-Path $env:USERPROFILE 'interactive-desktop-notes.json'; Copy-Item (Join-Path $Data 'mine.json') $k -Force; "Tasks and note saved to $k" }
+    if ($KeepNotes -and (Test-Path (Join-Path $Data 'mine.json'))) { $k = Join-Path $env:USERPROFILE ('interactive-desktop-notes-' + (Get-Date -Format 'yyyy-MM-dd-HHmmss') + '.json'); Copy-Item (Join-Path $Data 'mine.json') $k; "Diary, tasks and note saved to $k" }
     foreach ($i in 1..20) { try { Remove-Item $App -Recurse -Force; break } catch { Start-Sleep -Milliseconds 500 } }
     if (Test-Path $App) { throw "Could not remove everything in $App. Close programs using it and run uninstall again." }
     'Removed. The normal desktop is back.'
